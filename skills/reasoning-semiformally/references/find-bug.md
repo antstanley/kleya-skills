@@ -1,7 +1,5 @@
 # Form: find a bug
 
-Use this when something is broken and you must find the line that causes it.
-
 Do the steps in order. Write down each step before you start the next one.
 
 **Remember:** the line that crashes is often NOT the line that is wrong. An earlier line may have passed it a bad value.
@@ -20,7 +18,7 @@ If nobody gave you an input, make one that shows the bug.
 
 Start where the input enters the code. Write one line for each line of code that runs. Stop when you reach the symptom.
 
-When you reach a call, look it up. Use "Name lookup" in [SKILL.md](../SKILL.md).
+When you reach a call, look it up. Use [Name lookup](../SKILL.md#name-lookup) in `SKILL.md`. Write the LOOKUP block under the line that makes the call.
 
 ```
 <file>:<line>  <copy the code>
@@ -39,31 +37,37 @@ These lines are suspects:
 
 If the problem is a missing line, the suspect is the line just before the gap.
 
-Write one block for each suspect:
+Write one block for each suspect. If the bug needs two or more lines changed together, put them all in one block and test them as one change.
 
 ```
 SUSPECT: <file>:<line>
   CHANGE: <write the fixed line>
-  Q1. If I change ONLY this line, is the symptom gone? <YES or NO, because ...>
-  Q2. Does all other code that uses this line still work? <YES or NO, because ...>
-  RESULT: <ROOT CAUSE or NOT THE CAUSE>
+  Q1. If I change ONLY this line, is the symptom gone? <YES, NO, or UNKNOWN, because ...>
+  Q2. Does all other code that uses this line still work? <YES, NO, or UNKNOWN, because ...>
+  RESULT: <ROOT CAUSE, NOT THE CAUSE, or UNKNOWN>
 ```
 
-Write ROOT CAUSE only if Q1 is YES and Q2 is YES. To answer Q2, search the project for other code that uses this function.
+To answer Q2, search the project for other code that uses this function.
+
+For RESULT:
+
+- ROOT CAUSE: Q1 is YES and Q2 is YES.
+- NOT THE CAUSE: Q1 is NO or Q2 is NO.
+- UNKNOWN: anything else.
 
 ## Step 4: Give the answer
 
-- **One ROOT CAUSE:** that is your answer.
+- **One ROOT CAUSE:** that is your answer. If its block has two or more lines, list all of them.
 - **More than one ROOT CAUSE:** pick the one that runs first. Put the others in ALSO POSSIBLE.
-- **No ROOT CAUSE:** go back to Step 2. Start from an earlier line and try once more. If you still find nothing, write `ROOT CAUSE: UNKNOWN`.
-- **The bug needs two or more lines changed together:** list all of them in ROOT CAUSE.
+- **No ROOT CAUSE:** go back to Step 2. Start from an earlier line and try once more. If you still find nothing, write `ROOT CAUSE: UNKNOWN` and `FIX: UNKNOWN`. In REASON, say what you could not find.
+- **Any suspect with RESULT: UNKNOWN:** put it in ALSO POSSIBLE.
 
 If you want to add advice or notes, write them now. Then end with exactly these four lines. Write nothing after them.
 
 ```
 ROOT CAUSE: <file>:<line>, or UNKNOWN
-REASON: <one sentence that says why this line is wrong>
-FIX: <the fixed line>
+REASON: <one sentence that says why this line is wrong, or what you could not find>
+FIX: <the fixed line, or UNKNOWN>
 ALSO POSSIBLE: <other lines, or NONE>
 ```
 
@@ -103,6 +107,14 @@ text.py:7  return "$" + format(amount, ".2f")
   VALUE: calls format with value = 3.5, width = ".2f"
   OK: NO, because width should be a number and ".2f" is text
 text.py:4  return str(value).rjust(width)
+  LOOKUP: str on text.py:4
+    RUNS: built in
+    CODE: text.py does not define or import str, so this is Python's own str
+    SHADOWED: NO
+  LOOKUP: rjust on text.py:4
+    RUNS: built in
+    CODE: str(value) makes a str, and rjust is a method of Python's own str
+    SHADOWED: NO
   VALUE: "3.5".rjust(".2f") = TypeError
   OK: NO
 

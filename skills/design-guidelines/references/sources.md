@@ -1,31 +1,21 @@
 # Research provenance
 
-This skill uses original instructions informed by the following upstream workflows,
-reviewed on 2026-09-05. They are research references, not runtime dependencies; users do
-not need either project installed. Their live branches may evolve independently.
+For maintainers extending this skill. The instructions are original, informed by the upstream
+workflows below. Users don't need either project installed.
 
-- [Impeccable: document](https://github.com/pbakaus/impeccable/blob/main/skill/reference/document.md)
-  informed evidence-first capture of an existing visual system and distinguishing
-  pre-implementation direction from observed tokens and components.
-- [Impeccable: main skill](https://github.com/pbakaus/impeccable/blob/main/skill/SKILL.src.md)
-  informed surface-specific priorities and preserving incumbent identity when refining.
-- [Taste Skill: design-taste-frontend](https://github.com/Leonxlnx/taste-skill/blob/main/skills/taste-skill/SKILL.md)
-  informed brief/audience discovery and making layout, motion, and density decisions
-  explicit. Its marketing-oriented defaults are not adopted as universal product rules.
+Reviewed on 2026-09-05. Links are pinned to each file's last commit up to that date, because
+the live versions have changed since:
 
-The adaptation writes canonical spec policy and evidence requirements. It does not copy
-upstream implementation commands, enforce their preferred libraries or aesthetics, install
-their tools, or generate a parallel DESIGN.md/token export. Follow the repository's own
-authority and the user's intent when they differ from upstream advice.
+- [Impeccable: document](https://github.com/pbakaus/impeccable/blob/d4e1b0902fad59fcd52afa4bb5f8798a8c0a6b35/skill/reference/document.md):
+  evidence-first capture of an existing visual system, and keeping pre-implementation
+  direction separate from observed tokens and components.
+- [Impeccable: main skill](https://github.com/pbakaus/impeccable/blob/044a04fd0dcaf3512ca125bff5d34ef66a7eb754/skill/SKILL.src.md):
+  surface-specific priorities, and preserving the incumbent identity when refining.
+- [Taste Skill: design-taste-frontend](https://github.com/Leonxlnx/taste-skill/blob/3c7017d636c3a4aad378433ea6d0cfa6c921da4a/skills/taste-skill/SKILL.md):
+  brief and audience discovery, and making layout, motion, and density decisions explicit.
 
-## Accessibility authorities
+Not adopted: upstream implementation commands and tools, preferred libraries, marketing-oriented
+aesthetic defaults, and `DESIGN.md` or token exports.
 
-Reviewed on 2026-09-05. These are standards and evaluation references, not runtime
-tool dependencies or evidence that a project conforms.
-
-- [WCAG 2.2](https://www.w3.org/TR/WCAG22/) supplies the web target, criteria levels,
-  applicability, and full-page/complete-process conformance boundaries.
-- [Understanding WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/) supports
-  interpretation; the Recommendation remains normative.
-- [W3C accessibility evaluation guidance](https://www.w3.org/WAI/test-evaluate/)
-  informs combining automated checks with manual evaluation and reporting limits.
+The WCAG statements in [accessibility.md](accessibility.md) were checked against the W3C pages
+it links on 2026-12-23.

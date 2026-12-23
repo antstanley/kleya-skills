@@ -27,6 +27,7 @@ description: What the skill does and when to use it, on one line.
 
 - Don't nest skills in category folders. Gemini CLI only looks one level deep.
 - Don't link to files outside `skills/`. `npx skills` and `install.sh` only copy skill folders. Links to another skill (`../<other-skill>/...`) work when both are installed, so list skills that depend on each other in the README.
+- Keep page rules shared by the spec skills in `skills/spec-creator/references/conventions.md`. The other skills link there, not to `spec-creator/SKILL.md`.
 - Refer to bundled files by path relative to the skill folder.
 - Write for any agent. Don't rely on one harness's tool names or variables, such as `${CLAUDE_PLUGIN_ROOT}`.
 

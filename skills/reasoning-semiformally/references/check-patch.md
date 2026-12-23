@@ -1,7 +1,5 @@
 # Form: check a patch
 
-Use this when someone gives you a change and you must say if it is good.
-
 Do the steps in order. Write down each step before you start the next one.
 
 ## Step 1: Say what changed
@@ -12,13 +10,15 @@ Write one CHANGED block for each function, class, or constant the patch changes.
 GOAL: <one sentence. What should be better after this patch?>
 
 CHANGED: <file>, <name>, line <number>
-  OLD: <copy the old line, or "nothing" if the line is new>
-  NEW: <copy the new line, or "nothing" if the line is deleted>
+  OLD: <copy the old lines, or "nothing" if the code is new>
+  NEW: <copy the new lines, or "nothing" if the code is deleted>
 ```
+
+In the steps below, if you call a function that did not exist before the patch, write "nothing" for OLD CODE or OLD RESULT.
 
 ## Step 2: Look up every call on the NEW lines
 
-Use "Name lookup" in [SKILL.md](../SKILL.md). Write one LOOKUP block for each call.
+Use [Name lookup](../SKILL.md#name-lookup) in `SKILL.md`. Write one LOOKUP block for each call.
 
 If there are no calls, write `NO CALLS`.
 
@@ -40,7 +40,7 @@ Write YES only if the NEW CODE result is the same as EXPECTED.
 
 ## Step 4: Test the code that uses it
 
-Search the whole project for each name in your CHANGED blocks. Write one block for each place that uses it. Do not count the lines the patch changes.
+Search the whole project for each name in your CHANGED blocks. Write one block for each place that uses it. Do not count import lines or the lines the patch changes.
 
 ```
 USED BY: <file>:<line>
@@ -50,6 +50,7 @@ USED BY: <file>:<line>
   BROKEN: <YES, NO, or UNKNOWN>
 ```
 
+- Write BROKEN: YES if the old result was correct and the new result is wrong. A result that the GOAL says must change is not broken. If both results are wrong, write NO, and say so in your notes at the end.
 - If there are more than 5 places, check 5. Then write `NOT CHECKED: <number> places, UNKNOWN`.
 - If you find no places, write `NO USERS FOUND`.
 - If you cannot search the project, write `COULD NOT SEARCH, UNKNOWN`.
@@ -67,7 +68,7 @@ ODD INPUT: <exact input>
 
 - OK: the new result is correct.
 - WORSE: the old result was correct and the new result is wrong.
-- STILL BAD: both results are wrong.
+- STILL BAD: the new result is wrong, and the old result was wrong too, or there was no old result.
 
 ## Step 6: Get the verdict
 

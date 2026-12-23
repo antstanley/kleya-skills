@@ -1,199 +1,154 @@
 ---
 name: design-guidelines
-description: Create or update canonical design guidelines for a project's visual and interaction design. Use for "add design guidelines", "document our design system in the spec", or when spec-creator includes a design-guidelines page. Supports greenfield design discovery and adoption of an existing interface, producing .specs/design-guidelines.md or a thin per-package delta. Also records design acceptance evidence when asked. Does not implement or redesign the UI.
+description: Write or update the visual and interaction design rules in a repo's specs, .specs/design-guidelines.md, or a package's additions to them. Covers color, type, layout, components, motion, accessibility and UX wording, including native apps. Use to add design guidelines, document a design system, or record design evidence. Not for software design docs (use spec-creator), phone and tablet rules for websites (use mobile-design-guidelines), checking the UI for drift (use spec-reviewer), or designing or building UI.
 ---
 
 # Design Guidelines
 
-Write the design discipline that humans and agents use to extend a product consistently.
-This is a companion to `development-guidelines`, at the same level in the canonical spec
-set. Read [spec-creator](../spec-creator/SKILL.md) for its header, voice, layering, and
-closing-block conventions. This skill owns the design page; spec-creator owns the wider
-spec set. Run inline on the session model.
+Write the page that keeps a product's visual and interaction design consistent as humans
+and agents extend it. Follow spec-creator's
+[conventions](../spec-creator/references/conventions.md) for the header, layering, and closing
+block, and its [voice rules](../spec-creator/references/voice-and-decisions.md).
 
-## Scope and authority
+## Choose the path
 
-The page records adopted visual and interaction rules, their sources, and the evidence
-needed to assess implementation. It covers human-facing visual surfaces: websites,
-product interfaces, native apps, and reading surfaces. Select only relevant topics.
-Mobile detail for web surfaces used on phones and tablets lives on the companion
-[mobile-design-guidelines](../mobile-design-guidelines/SKILL.md) page; this page governs
-where they overlap. A backend-only library does not acquire a visual-design page
-automatically. If explicitly asked for one, clarify the intended surface rather than
-inventing a brand for the library.
+| Request or situation | Do this |
+|---|---|
+| Write or update design guidelines, standalone or from spec-creator | Follow the [workflow](#workflow) |
+| "Record design evidence", "capture design acceptance results" | Follow [Evidence-only requests](#evidence-only-requests) |
+| Find drift between the design and its guidelines | Use [spec-reviewer](../spec-reviewer/SKILL.md), which owns that comparison and its verdict |
+| Change or redesign screens | Not this skill. Proposed UI changes go through spec-creator's change-spec workflow |
+| Mobile layout, touch, or performance rules for web surfaces used on phones and tablets | Use [mobile-design-guidelines](../mobile-design-guidelines/SKILL.md). The page written here governs where the two overlap |
+| Backend-only library or service | Don't create a page. If the user explicitly asked for one, clarify which surface they mean; don't invent a brand |
 
-Distinguish three kinds of statement:
+The page covers human-facing visual surfaces: websites, product interfaces, native apps, and
+reading surfaces.
 
-| Kind | What belongs in the canonical body | What must not be implied |
-|---|---|---|
-| Adopted policy | A settled commitment, such as visible keyboard focus | That every existing component already conforms |
-| Observed implementation | Tokens, components, or behavior evidenced in this branch | That repetition proves deliberate intent or that code proves rendered usability |
-| Enforcement | A check, command, or gate verified to exist | That an adopted requirement already has automated coverage |
+## Rules for every path
 
-This is the same policy exception used by development-guidelines. Record known gaps in
-the closing Open questions and report them; do not weaken an adopted rule to match a bug.
-Unconfirmed options stay out of the canonical body. Proposed screen changes or redesigns
-follow spec-creator's change-spec workflow; writing guidelines does not implement them.
-
-Existing brand commitments and the user's intent take precedence over generic taste
-advice. Preserve the project's framework, token names, and design system. Avoid blanket
-font bans, mandatory animation libraries, or a default premium/experimental aesthetic.
+- Keep adopted policy, observed implementation, and enforcement distinct, as spec-creator's
+  [conventions](../spec-creator/references/conventions.md#policy-implementation-and-enforcement)
+  define them. Report known gaps as well as recording them.
+- Existing brand commitments and the user's intent outrank generic taste advice. Preserve the
+  project's framework, token names, and design system. Don't impose blanket font bans,
+  mandatory animation libraries, or a default premium or experimental aesthetic.
+- Don't change the UI, install tools, or invent fonts, tokens, components, screenshots, test
+  commands, or passing checks.
 
 ## Evidence-only requests
 
-For "record design evidence" or "capture design acceptance results", read
-[references/evidence-template.md](references/evidence-template.md) and produce a scoped
-record from the adopted requirements and available observations. Do not rerun first-use
-design discovery or rewrite canonical policy. Collect authorized checks when available;
-missing tools remain explicit verification gaps. If the request is to find design drift,
-use [spec-reviewer](../spec-reviewer/SKILL.md), which owns that comparison and its verdict.
+Read [evidence-template.md](references/evidence-template.md) and record the available
+observations against the adopted requirements. Collect authorized checks when you can;
+missing tools stay explicit verification gaps. Don't run design discovery or rewrite
+canonical policy. If no adopted requirement covers the request, say so and offer to write
+guidelines first.
 
 ## Workflow
 
 ### 1 — Locate the spec set and inspect the project
 
-Read `.specs/README.md`, existing design and development guidelines, package overviews,
-and any supplied brief. Inspect existing `DESIGN.md`, brand documentation, token sources,
-theme configuration, shared components, and representative screens. Use available browser
-tools or current visual fixtures when relevant; if only source is available, state that
-rendered appearance and interaction remain unverified. Do not install tools or start a
-redesign merely to document the project.
+Read `.specs/README.md`, existing design and development guidelines, package overviews, and
+any supplied brief. Inspect `DESIGN.md`, brand documentation, token sources, theme
+configuration, shared components, and representative screens. Use browser tools or current
+visual fixtures when available and relevant; if you only have source, state that rendered
+appearance and interaction are unverified.
 
-Choose placement using the existing spec layout:
+Choose where the rules go:
 
-- Shared rules live at `.specs/design-guidelines.md`, scoped `Repo-wide`, beside
-  `.specs/development-guidelines.md`.
-- Genuine package differences live at `.specs/<package>/specs/NN-design.md`, using the
-  next suitable reading-order number. Reuse an existing design page instead of adding
-  a competing one. It opens with a Read first link to the global page and contains only
-  deltas. Global rules may be narrower than one universal visual identity: unrelated
-  products can share accessibility discipline while owning different brands locally.
-- Screen-specific layouts, flows, and feature states belong in feature specs. The
-  guidelines define reusable conventions rather than enumerate every screen.
-
-Missing guidelines alone do not mean greenfield. Select the discovery path from the
-surface's actual assets and implementation. A new package inside an established product
-inherits applicable global decisions before resolving its own gaps.
+- **Shared rules:** `.specs/design-guidelines.md`, scoped `Repo-wide`. This need not mean one
+  visual identity: unrelated products can share accessibility rules and own their brands
+  locally.
+- **Genuine package differences:** `.specs/<package>/specs/NN-design.md`, with the next
+  suitable reading-order number, or the package's co-located `.specs/` if the project uses
+  one. Reuse an existing design page instead of adding a competing one. The page contains
+  only deltas.
+- **Screen-specific layouts, flows, and feature states:** feature specs, not this page.
 
 ### 2 — Discover and confirm design decisions
 
-On first use, read [references/discovery.md](references/discovery.md). It supplies the
-greenfield and existing-project paths and example questions. Both paths end with a short,
-reviewable design summary before the canonical page is written. Also read
-[references/accessibility.md](references/accessibility.md) to establish the target,
-applicable journeys, and evidence needs without turning discovery into a full audit.
+Take the first route that matches. A missing guidelines file or `DESIGN.md` doesn't make a
+project greenfield:
 
-- **Greenfield:** ask focused questions about the audience and primary tasks, brand and
-  references, platforms and constraints, and unresolved visual/interaction direction.
-  Offer concrete alternatives and explain their implications when the user has no
-  preference. Do not silently select a complete visual identity.
-- **Existing project:** inspect first, summarize observed choices with evidence, then ask
-  follow-up questions to confirm intent and resolve gaps or inconsistencies. Establish
-  whether the intended treatment is preserve, consolidate, or change. An isolated oddity
-  is not a design-system rule merely because it exists in code.
-- **Subsequent use:** read the established decisions and ask only about material changes
-  or unresolved choices. Do not repeat onboarding or replace settled rules unprompted.
+| Evidence | Route |
+|---|---|
+| Guidelines already cover this surface | **Update.** Read the page and its Decisions, then ask only about new contradictions or missing choices the request raises. Preserve unrelated decisions and their rationale: a request for dark-mode guidance doesn't authorize changing the brand, density, or component library |
+| New surface or package within an established product | **Inherit** the shared decisions, then discover only the local differences |
+| Existing UI, or meaningful brand or design assets | **Existing project.** Inspect first, summarize observed choices with evidence, then confirm intent and settle whether to preserve, consolidate, or change |
+| No UI, brand, or established visual system | **Greenfield.** Ask about audience and tasks, brand, constraints, and direction. Don't silently select a complete visual identity |
 
-Ask in small rounds (usually one to three questions), skipping facts already supplied or
-confirmed in the session. The summary distinguishes settled decisions, observed but
-unconfirmed choices, proposed policy, and known implementation gaps. Ask for confirmation
-only of material decisions that remain unresolved. If the user already approved the
-direction or explicitly delegated those choices, state the summary and proceed without
-another approval gate. If required answers are unavailable, leave discovery pending;
-do not treat silence as agreement or publish guesses as adopted policy.
+For every route except Update, read [discovery.md](references/discovery.md) for the questions
+and the summary to present before writing. Read
+[accessibility.md](references/accessibility.md) too, and on updates that touch accessibility.
+
+On every route:
+
+- Ask one to three questions per round. Skip anything already supplied or confirmed.
+- Ask for confirmation only of material decisions that remain unresolved. If the user already
+  approved the direction or delegated the choices ("choose for me"), state the summary and
+  proceed without another approval gate.
+- Silence is not agreement, and guesses are not policy. If an unresolved detail doesn't block
+  the rest, write the settled part and put the detail in Open questions. If a major choice is
+  unresolved and the user is unavailable, don't write the page: report the pending question
+  with the discovery summary.
 
 ### 3 — Author the page
 
-Read [references/page-template.md](references/page-template.md) and select applicable
-sections. Resolve the spec owner and date using session/repository context. Follow the
-standard Status/Date/Owner/Scope header and closing Assumptions/Decisions/Open questions.
+Read [page-template.md](references/page-template.md) and use the sections that apply. Take the
+owner and date from the session or repository.
 
-Make decisions usable by someone building another screen:
+- Write each principle as an observable consequence that someone building another screen can
+  apply. "Calm" might mean stable layouts, state-change feedback, and no ambient animation on
+  operational screens.
+- Record visual foundations by semantic role, usage, and authoritative source. Link existing
+  CSS, theme, or token definitions instead of copying the inventory. Include exact values
+  only when they are adopted policy or verified, and say which.
+- Treat an existing `DESIGN.md` as an input. Don't overwrite it or generate a parallel export.
+- Specify the applicable state behavior, responsive adaptation, keyboard and focus
+  conventions, content extremes, and reduced-motion behavior. Expression can differ between
+  marketing, operational, and reading surfaces that share foundations.
+- Name the adopted accessibility target and platform conventions, using
+  [accessibility.md](references/accessibility.md) to choose concrete requirements.
+- Include UX voice and labels. Coding style and toolchain belong in development-guidelines;
+  reference component and API specs rather than repeating their contracts.
+- For greenfield, state that the UI and enforcement are not implemented.
+- If a whole product is confirmed as desktop-only or is a native app, record a Decision
+  explaining why there is no mobile-design-guidelines page. If only one package is
+  affected, record it in that package's design delta or overview instead.
 
-- Explain a principle through observable consequences. "Calm" might mean stable layouts,
-  state-change feedback, and no ambient animation on operational screens.
-- Record visual foundations by semantic role, usage, and authoritative source. Link
-  existing CSS/theme/token definitions instead of maintaining a second full inventory.
-  Exact values belong in the page only when they are adopted policy or verified values;
-  identify which, and avoid claiming a proposed token already exists.
-- Specify applicable state behavior, responsive adaptations, keyboard/focus conventions,
-  content extremes, and reduced-motion behavior. Brand expression can differ between
-  marketing, operational, and reading surfaces without changing shared foundations.
-- Name the adopted accessibility target and relevant platform conventions when settled.
-  For web projects with no settled target, recommend WCAG 2.2 Level AA and confirm it
-  through the existing discovery/delegation rules. Preserve an established target;
-  propose upgrades explicitly. Native surfaces need appropriate platform guidance.
-  Verify named standards and criteria from authoritative sources. Record applicable
-  keyboard/focus, semantics, visual adaptation, forms, interaction, and media requirements
-  using [accessibility.md](references/accessibility.md). Distinguish standard requirements
-  from stronger project policies. Never claim compliance from a screenshot, a library,
-  or an automated scan alone.
-- Keep UX voice and labels here; development-guidelines owns coding style and toolchain.
-  Reference existing component/API specs rather than duplicating their contracts.
+### 4 — Define design acceptance
 
-For greenfield projects, the page establishes confirmed policy and explicitly says the
-UI and enforcement are not implemented. It does not fabricate installed fonts, tokens,
-components, screenshots, or passing checks. Leave undecided values in Open questions.
+Write `## Design definition of done`: the requirements that UI tasks must meet. For each,
+name the surface and state, the expected behavior, and the evidence type. Link the actual
+command where an automated check exists, and label manual review as manual. Manual acceptance
+can be adopted now.
 
-### 4 — Define design acceptance and expose gaps
-
-Write a `## Design definition of done` with requirements that apply to relevant UI tasks.
-For each requirement, identify the surface/state, expected behavior, and evidence type.
-Link actual commands when automated checks exist; label manual review honestly. Examples:
+Select checks that suit the product and task; don't require visual snapshots on backend-only
+tasks. Examples:
 
 - Inspect a dialog's keyboard entry, focus containment, dismissal, and focus restoration.
-- Render the agreed narrow and wide layouts with representative long content; inspect
+- Render the agreed layouts (narrow web widths belong to the mobile page, when there is one) with representative long content; inspect
   reflow, clipped text, and control access.
 - Check the selected loading, empty, error, and success states against their conventions.
 - Verify the reduced-motion alternative for any motion added by the task.
 - Compare representative current renders with adopted visual rules and applicable
   references; use token checks for exact values and visual review for hierarchy.
 
-Select checks appropriate to the product and task, not an indiscriminate checklist.
-Do not invent a test command or require visual snapshots on backend-only tasks. Missing
-rendered evidence remains an explicit verification limitation, not a passing result.
-Planned automation goes in Open questions; manual acceptance can be adopted now.
-Use [the evidence record](references/evidence-template.md) for requested acceptance
-capture or downstream review handoffs. Canonical guidelines state reusable requirements;
-the record holds revision-specific observations, artifacts and outstanding checks.
-
-For accessibility acceptance, name the affected journey/state, criterion or project rule,
-and the required automated and manual evidence. Record observed results as `verified`,
-`failed`, `not tested`, or `not applicable` with a rationale. Include revision, browser,
-assistive technology when used, and relevant viewport/theme/preferences. A missing tool
-leaves a required check `not tested`; a documented defect or exception is not a pass.
-These are evidence labels within design acceptance, not replacements for downstream
-review verdicts. Keep known barriers and remaining verification work in Open questions.
+Use the result labels and evidence limits in
+[evidence-template.md](references/evidence-template.md) for anything you report as checked.
+The page holds reusable requirements; results for a specific revision go in an evidence
+record, written when the user asks for acceptance capture or a review needs a handoff.
 
 ### 5 — Cross-link and hand off
 
-When invoked independently, update `.specs/README.md` to index the global page and any
-package delta. Update the package README and overview detail-pages table as applicable.
-Preserve dependency direction: package pages link to globals; global guidelines do not
-depend on package-specific pages. Verify relative links from their actual file locations.
+- **Invoked independently:** index the global page and any package delta in
+  `.specs/README.md`, and update the package's README and overview detail-pages table. Check
+  that links resolve, run the [spec-creator checklist](../spec-creator/references/checklist.md),
+  and offer a change spec for implementation work that surfaced; don't create one unasked.
+- **Invoked by spec-creator:** reuse its scope, owner, date, and discovery answers. Return the
+  page paths, adopted decisions, unresolved questions, and gaps, then stop. Its Phase 4 does the
+  indexing, checklist, and change-spec offer for the whole set.
 
-When invoked by spec-creator, reuse its established scope, owner, date, and discovery
-answers. Return the page paths, adopted decisions, unresolved questions, and gaps to its
-Phase 4 cross-link pass; do not ask the same questions again.
+Either way, say what was written, what evidence was inspected, and what remains unverified.
 
-Run the [spec-creator checklist](../spec-creator/references/checklist.md), applying the
-policy/implementation distinction above. Tell the user what was written, what evidence
-was inspected, and what remains unverified. Offer a change spec for surfaced implementation
-work under spec-creator's existing rules; do not create it as a side effect.
-
-UI tasks should follow `Design definition of done` and relevant package deltas. Review them
-using code, rendered output, and interaction evidence as appropriate. The authoring skill
-itself does not run a redesign.
-
-## Supporting references
-
-- [discovery.md](references/discovery.md): first-use questions, existing-project adoption,
-  mixed contexts, and repeat-use behavior. Read before discovery.
-- [page-template.md](references/page-template.md): adaptable page structure and examples
-  of policy versus implementation. Read before authoring.
-- [accessibility.md](references/accessibility.md): target discovery, applicable design
-  requirements, and evidence limits. Read during discovery and acceptance authoring.
-- [sources.md](references/sources.md): research provenance and the boundaries of the
-  adaptation. Read when extending the skill's design guidance.
-
-- [evidence-template.md](references/evidence-template.md): reusable design acceptance record; read for evidence-only requests and task/review evidence handoffs.
+[sources.md](references/sources.md) records research provenance for maintainers of this skill.
+You don't need it to run the workflow.

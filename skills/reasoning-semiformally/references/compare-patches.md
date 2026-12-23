@@ -1,25 +1,25 @@
 # Form: compare two patches
 
-Use this when someone gives you two changes and you must say if they do the same thing.
-
 Do the steps in order. Write down each step before you start the next one.
 
 **Remember:** two patches can look different and do the same thing. Two patches can look alike and do different things. Only the results matter.
 
 ## Step 1: Say what each patch changes
 
+Write one PATCH block for each function, class, or constant that a patch changes.
+
 ```
 GOAL: <one sentence. What should both patches do?>
 
 PATCH 1: <file>, <name>, line <number>
-  NEW: <copy the new line>
+  NEW: <copy the new lines, or "nothing" if the code is deleted>
 PATCH 2: <file>, <name>, line <number>
-  NEW: <copy the new line>
+  NEW: <copy the new lines, or "nothing" if the code is deleted>
 ```
 
 ## Step 2: Look up every call on the NEW lines
 
-Use "Name lookup" in [SKILL.md](../SKILL.md). Write one LOOKUP block for each call in each patch.
+Use [Name lookup](../SKILL.md#name-lookup) in `SKILL.md`. Write one LOOKUP block for each call in each patch.
 
 If there are no calls, write `NO CALLS`.
 
@@ -32,6 +32,14 @@ Write a numbered list. Include all of these:
 3. One call from each place in the project that uses a function changed by Patch 1.
 4. One call from each place in the project that uses a function changed by Patch 2.
 5. One odd input, such as empty, zero, or missing.
+
+For 3 and 4:
+
+- If there are more than 5 places, check 5. Then write `NOT CHECKED: <number> places, UNKNOWN`.
+- If you find no places, write `NO USERS FOUND`.
+- If you cannot search the project, write `COULD NOT SEARCH, UNKNOWN`.
+
+Your list can have more than 5 numbers. If two checks use the same input, write "the same as check <number>" and do it only once.
 
 ## Step 4: Do each check on both patches
 
@@ -108,23 +116,24 @@ CHECKS:
 1. NO TESTS FOUND
 2. price_label(3.5)
 3. menu.py:4 uses price_label (Patch 1): price_label(3.5), the same as check 2
-4. menu.py:4 uses format (Patch 2): format("Tea", 10)
-5. price_label(0)
+4. text.py:7 uses format (Patch 2): price_label(3.5), the same as check 2
+5. menu.py:4 uses format (Patch 2): format("Tea", 10)
+6. price_label(0)
 
 CHECK 2: price_label(3.5)
   PATCH 1: built-in format(3.5, ".2f") = "3.50" -> "$3.50"
   PATCH 2: format on text.py:3 runs -> built-in format(3.5, ".2f") = "3.50" -> "$3.50"
   COMPARE: SAME
-CHECK 4: format("Tea", 10)
+CHECK 5: format("Tea", 10)
   PATCH 1: "Tea".rjust(10) -> "       Tea"
   PATCH 2: built-in format("Tea", 10) -> TypeError
   COMPARE: DIFFERENT
-CHECK 5: price_label(0)
+CHECK 6: price_label(0)
   PATCH 1: built-in format(0, ".2f") = "0.00" -> "$0.00"
   PATCH 2: format on text.py:3 runs -> built-in format(0, ".2f") = "0.00" -> "$0.00"
   COMPARE: SAME
 
 VERDICT: NOT_EQUIVALENT
-PROOF: CHECK 4
+PROOF: CHECK 5
 SUMMARY: Both patches fix prices, but Patch 2 makes menu.py:4 crash.
 ```

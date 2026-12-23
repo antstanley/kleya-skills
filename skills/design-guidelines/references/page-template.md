@@ -1,8 +1,7 @@
 # Design-guidelines page template
 
-Select relevant sections; remove instructional placeholders from the output. A small
-product needs a short page. Do not populate absent token categories or impose one visual
-identity across unrelated packages merely to complete this skeleton.
+Keep only the sections and rows that apply, and remove the placeholders. A small product needs
+a short page.
 
 ```markdown
 # Design Guidelines
@@ -21,8 +20,7 @@ greenfield project, explicitly distinguish adopted policy from UI not yet implem
 | <relative link to actual token/theme source> | <exact values and aliases> | <what was inspected> |
 | <existing brand document, if any> | <identity commitments> | <revision or scope> |
 
-<State any unresolved conflict in the closing block. Preserve existing DESIGN.md as an
-input; do not introduce a competing export or overwrite it as a side effect.>
+<Put any unresolved conflict between sources in Open questions.>
 
 ## Design principles
 
@@ -51,15 +49,12 @@ component/API contracts. State shared behavior; feature specs own specific flows
 
 ## Adaptation and accessibility
 
-<Settled platform/accessibility requirements, responsive reflow, input methods, text
-expansion, localization, zoom, themes, and relevant content extremes. Cite a named
-external standard from its authoritative source if one has been adopted.>
+<Adopted accessibility standard, version, level, and applicable journeys, or a statement that
+the target is unsettled. Concrete requirements chosen with accessibility.md, each linked to
+its authoritative criterion. Stronger project policies, listed separately.>
 
-<Record the adopted target/version/level and applicable journeys. If the target is
-unsettled, say so and put the decision in Open questions. State stronger project policies
-separately. Use accessibility.md to select concrete keyboard/focus, semantics, contrast,
-forms/feedback, interaction, and media requirements. Link authoritative criteria without
-presenting the selected examples as the whole standard.>
+<Responsive reflow, input methods, text expansion, localization, zoom, themes, and relevant
+content extremes.>
 
 ## Motion
 
@@ -76,12 +71,8 @@ they exist, and the reduced-motion alternative. Static interfaces are a valid ch
 |---|---|---|---|
 | <adopted requirement> | <surface/state and observable result> | <render, interaction check, or source inspection> | <verified command or manual review; no invented automation> |
 
-<For applicable accessibility requirements, specify the automated/manual checks needed
-and the environments to record. Observed checks use verified / failed / not tested /
-not applicable (with rationale). Name revision, journey/state, browser/platform,
-assistive technology when used, and relevant viewport/zoom/theme/preferences. Missing
-evidence remains not tested; retain barriers in Open questions. Do not claim full
-conformance from a sampled journey, screenshots, or automated results alone.>
+<For accessibility rows, also name the journey, the automated and manual checks, and the
+environments to record.>
 
 ## Assumptions and open questions
 
@@ -98,9 +89,6 @@ conformance from a sampled journey, screenshots, or automated results alone.>
 - *<gap>.* <Known implementation/evidence gap and the question about resolving it.>
 ```
 
-For revision-specific acceptance results, use [evidence-template.md](evidence-template.md)
-and link the record from its task/review rather than expanding the canonical page into a test log.
-
 ## Examples of accurate claims
 
 - **Policy:** "Every interactive control has a visible keyboard-focus treatment."
@@ -109,7 +97,7 @@ and link the record from its task/review rather than expanding the canonical pag
 - **Enforcement:** "The component test command exercises focus restoration for dialogs."
   Name the real command and test only after inspecting them.
 - **Gap:** "Legacy dialogs do not restore focus. Which change will bring them into line
-  with the adopted interaction rule?" Keep this in Open questions and report it.
+  with the adopted interaction rule?" This goes in Open questions.
 
 For a greenfield page, an adopted palette can appear as policy, but a nonexistent
 `theme.css` must not appear as its implementation source. A Draft header does not excuse
@@ -117,16 +105,15 @@ false implementation claims.
 
 ## Package delta
 
-Use the existing package page name, or `NN-design.md`, with the same header and closing
-block. Open with a resolving link such as:
+Use the same header, with **Scope:** set to the package, and the same closing block. Open with
+a link to the global page:
 
 ```markdown
 Read first: [global design guidelines](../../design-guidelines.md).
 This page records the workbench's density and interaction differences.
 ```
 
-The relative link above is for `.specs/<package>/specs/NN-design.md`; adjust it for other
-layouts. Include only scoped differences and their rationale. Shared accessibility
-requirements remain inherited; a local preference does not silently override a global
-requirement. Resolve contradictory policies explicitly. Index both layers from their
-appropriate READMEs; do not add package-specific dependencies to the global guidelines.
+That link suits `.specs/<package>/specs/NN-design.md`; adjust it for other layouts. Include
+only scoped differences and their rationale. Shared accessibility requirements are inherited,
+and a local preference doesn't override a global requirement. Resolve contradictory policies
+explicitly.

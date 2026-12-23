@@ -1,33 +1,30 @@
 # Accessibility in design guidelines
 
-Accessibility is part of the shared design contract. This reference helps author that
-contract and its acceptance criteria; it does not turn guideline creation into a full
-accessibility audit or authorize UI fixes, tool installation, or changes to project scope.
+Use this to set the accessibility target and write its requirements. It doesn't call for a
+full audit, UI fixes, tool installation, or wider project scope.
 
 ## Establish the target
 
-Read existing accessibility policies, design decisions, component documentation, and
-product constraints first. Record the adopted standard/version/level, applicable surfaces,
-important journeys, and any additional project commitments. A target states intent, not
-verified conformance or a legal conclusion.
+Read existing accessibility policies, design decisions, component documentation, and product
+constraints first. Record the adopted standard, version, and level; the surfaces and important
+journeys it applies to; and any additional project commitments. A target states intent. It is
+not verified conformance or a legal conclusion.
 
-For web projects without a settled target, recommend **WCAG 2.2 Level AA**. Confirm that
-recommendation using the skill's existing discovery rules, or adopt it when the user has
-delegated the choice. Do not silently replace an existing target or treat silence as
-agreement. If the choice is nonblocking, author settled requirements and leave the target
-question open. A narrow incremental update does not trigger unrelated onboarding.
+**Web:** keep an established target and propose upgrades explicitly. With no settled target,
+recommend **WCAG 2.2 Level AA** and confirm it, or adopt it when the user has delegated the
+choice. If it stays unsettled and doesn't block the rest, write the settled requirements and
+leave the target in Open questions.
 
-Use the [W3C Recommendation](https://www.w3.org/TR/WCAG22/) as the authority and its
-[Understanding guidance](https://www.w3.org/WAI/WCAG22/Understanding/) for interpretation.
-For AA, account for all applicable A and AA criteria in the declared scope; the examples
-below are not an exhaustive checklist. Conformance covers full pages and complete
-processes, not only the components sampled during discovery.
+The [W3C Recommendation](https://www.w3.org/TR/WCAG22/) is normative; its
+[Understanding documents](https://www.w3.org/WAI/WCAG22/Understanding/) help interpret it. AA
+means all applicable A and AA criteria in the declared scope, and conformance covers full
+pages and complete processes, not sampled components.
 
-For native or mixed products, establish platform-specific accessibility guidance and
-assistive-technology expectations. Do not assert that a web checklist alone establishes
-native accessibility. Verify any named platform requirements from their official sources.
+**Native or mixed:** establish platform-specific guidance and assistive-technology
+expectations, and verify any platform requirement you name from its official source. A web
+checklist alone doesn't establish native accessibility.
 
-## Discover without prescribing users' abilities
+## Discover barriers and needs
 
 | Starting point | Inspect or ask | Record |
 |---|---|---|
@@ -35,20 +32,19 @@ native accessibility. Verify any named platform requirements from their official
 | Existing project | Current semantic structure, keyboard behavior, themes/contrast, zoom/reflow, forms/status feedback, and relevant media; available audits and tests | Observed barriers, intentional identity, target, and evidence limits |
 | Existing guidelines | Decisions and only the surfaces affected by the requested update | Target inherited; new contradictions or gaps made explicit |
 
-Do not require users to disclose disabilities or name every assistive technology before
-writing useful guidelines. Offer a practical testing proposal when that detail is unknown.
-Ask one to three material questions at a time, reusing supplied answers. Preserve identity
-while identifying barriers; brand preference does not make a failed requirement pass.
+Don't require users to disclose disabilities or name every assistive technology; propose
+practical testing when that detail is unknown. Preserve the visual identity while identifying
+barriers, but brand preference doesn't make a failed requirement pass.
 
 ## Requirements to make concrete
 
-Select relevant areas for the product. Link specific criteria from the adopted standard
-when translating them into acceptance rules; verify thresholds, levels, and exceptions
-rather than inventing a simplified universal rule.
+Select the areas that apply; this is not the whole standard. Link the specific criteria behind
+each acceptance rule, and check their levels, thresholds, conditions, and exceptions at the
+source.
 
 | Area | Decisions and observable expectations |
 |---|---|
-| Keyboard and focus | All applicable actions work by keyboard; focus order is meaningful and visible; sticky content does not obscure focus contrary to the target; skip navigation works on activation; modal entry, containment, exit, and focus restoration are defined. |
+| Keyboard and focus | All applicable actions work by keyboard; focus order is meaningful and the focus indicator is visible; sticky content does not obscure focus contrary to the target; skip navigation works on activation; modal entry, containment, exit, and focus restoration are defined. |
 | Visual adaptation | Text and control contrast meet applicable criteria in supported themes; information is not conveyed by color alone; zoom, reflow, and text-spacing changes preserve content and controls. |
 | Semantics | Headings, landmarks, reading order, accessible names, roles, and states express the interface; prefer native controls where they meet the need. |
 | Forms and feedback | Persistent labels/instructions, associated and understandable errors, recovery guidance, and announced status changes are specified for relevant flows. |
@@ -56,53 +52,33 @@ rather than inventing a simplified universal rule.
 | Motion | Define preference-aware alternatives, pause/stop controls where required, and flashing limits; separate extra project motion policy from the selected conformance level. |
 | Content and media | Meaningful images have appropriate alternatives; decorative images do not add noise; captions, transcripts, and audio description follow the applicable media criteria; instructions use clear language. |
 
-Do not confuse stronger design preferences with standard minima. For example, WCAG 2.2
-Target Size (Minimum) is AA while Target Size (Enhanced) is AAA, and Animation from
-Interactions is AAA. A project can adopt stronger target sizes or reduced-motion rules
-without claiming that every such rule is mandated by AA. Preserve the criteria's actual
-conditions and exceptions. Component-library selection does not prove conformance.
+Don't present stronger project policy as a standard minimum. In WCAG 2.2, Target Size
+(Minimum) is AA, but Target Size (Enhanced) and Animation from Interactions are AAA. A project
+can adopt larger targets or reduced-motion rules without AA requiring them.
 
-## Acceptance and evidence
+## Acceptance
 
-Put accessibility acceptance in `Design definition of done`, so applicable UI tasks
-inherit it. Each item names the journey/state,
-adopted criterion or project policy, expected behavior, and evidence needed. Keep supporting
-evidence with the task/review artifacts and reference it instead of copying audit logs
-into the canonical policy page. Use [the evidence record](evidence-template.md)
-when capturing these observations for a task or review.
+Put accessibility acceptance in `Design definition of done`. Each item names the journey and
+state, the criterion or project policy, the expected behavior, and the automated and manual
+evidence needed. Combine available automated checks with manual keyboard, visual, and
+assistive-technology checks suited to the changed journeys; the W3C's
+[evaluation guidance](https://www.w3.org/WAI/test-evaluate/) says no tool alone can determine
+whether a site meets accessibility standards.
 
-Combine available automated checks with manual keyboard, visual, and assistive-technology
-checks appropriate to the changed journeys. Name automated commands only after confirming
-they exist. A screenshot cannot establish focus movement, announcements, or keyboard
-activation. DOM/accessibility-tree inspection alone does not prove screen-reader behavior.
-Automated tools alone do not establish accessibility; see
-[W3C evaluation guidance](https://www.w3.org/WAI/test-evaluate/).
+Name the environment to record: revision, route or screen and state, browser and platform,
+assistive technology and version when used, and viewport, zoom, theme, and motion preference
+as relevant. Label results as [evidence-template.md](evidence-template.md) defines, and never
+claim compliance beyond what those results show.
 
-| Evidence result | Meaning |
-|---|---|
-| `verified` | The named check was performed and met the expectation in the recorded scope and environment. |
-| `failed` | Evidence shows the expectation is unmet; record the barrier and affected journey. |
-| `not tested` | Required evidence is missing, unavailable, stale, or insufficient; never count it as a pass. |
-| `not applicable` | The criterion does not apply to this surface/state, with an explicit reason; an inaccessible implementation is not a reason. |
+Example: for skip navigation, test first-Tab visibility, activate the link, and verify that
+keyboard navigation continues from the main content. Test reduced-motion behavior when it is
+adopted policy.
 
-Record the revision, route/screen and state, browser/platform, assistive technology and
-version when used, viewport/zoom, theme, and motion preference as relevant. A greenfield
-project has acceptance requirements but no passing UI results. These labels describe
-individual evidence items; they do not replace the spec pipeline's completion verdicts.
+## Known barriers
 
-Example: for skip navigation, test first-Tab visibility, activate the link, and verify
-subsequent keyboard navigation proceeds from main content. Test reduced-motion behavior
-when it is adopted policy. Report only what those observations establish; one journey
-does not establish site-wide conformance.
+Keep the adopted requirement in the body. In Open questions, put each known barrier, missing
+check, or unsettled target, with the affected surface and the evidence that would resolve it.
+Approving a deferral doesn't make a failed criterion conformant or not applicable.
 
-## Barriers and unresolved decisions
-
-Keep the adopted requirement in the body and place known barriers, missing verification,
-and unsettled targets in the closing Open questions. Identify the affected surface and
-the evidence needed to resolve the gap. Offer implementation change specs through the
-existing handoff workflow; do not create or implement them automatically.
-
-An owner-approved deferral or documented design exception does not make a failed
-criterion conformant. Package deltas inherit shared requirements; surface-specific
-applicability needs a rationale. Resolve contradictory policy explicitly and do not
-weaken the target to match existing defects.
+Package deltas inherit shared requirements. Give a reason when one doesn't apply to a surface,
+and resolve contradictory policy explicitly.

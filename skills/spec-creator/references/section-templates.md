@@ -1,19 +1,27 @@
 # Section templates
 
-Detailed skeletons for the common spec page types. Each is a starting point — adapt to the actual code being specified. The header (Status / Date / Owner) and closing block (Assumptions / Decisions / Open questions) are mandatory on every page; the body sections vary.
+Starting points for each page type; adapt them to the actual code. The header and closing block are mandatory on every page, and the body sections vary. `(closing block)` stands for the three labels in [the closing-block format](voice-and-decisions.md#format). Text in `<…>` and in parentheses is instruction: replace or remove it.
+
+- [Overview](#overview-00-overviewmd)
+- [Domain model](#domain-model-01-domain-modelmd)
+- [Component page](#component-page-02-md-03-md)
+- [Architecture principles](#architecture-principles-global)
+- [Canonical-types schema](#canonical-types-schema-canonical-typesschemajson)
+
+The development, design, and mobile design guidelines pages are not here: their [companion skills](../SKILL.md#companion-skills) own the skeletons.
 
 ---
 
 ## Overview (`00-overview.md`)
 
-```markdown
+The entry point: a reader should grasp the whole system from this page alone. Goals say what the code achieves now; Non-goals say what it deliberately omits.
+
+````markdown
 # <Project> — <Surface> Design Overview
 
 **Status:** Draft · **Date:** YYYY-MM-DD · **Owner:** <Name>
 
 The **<surface>** (`<path>`) is <one-sentence description>. It is <a tenant of / part of / an entry to> <larger context>.
-
-This document is the entry point for <surface>'s design. It states the problem, the goals, the system shape, and the scope. Detail pages are linked from each section.
 
 ---
 
@@ -55,7 +63,7 @@ This document is the entry point for <surface>'s design. It states the problem, 
 | [02-…](02-….md) | … |
 | [canonical-types.schema.json](canonical-types.schema.json) | Domain entity shapes as JSON Schema |
 
-(If shadowing a global spec, add a paragraph explaining the per-package/global layering.)
+(List the global pages that apply too. If a page here shadows a global one, add a paragraph on the layering.)
 
 ---
 
@@ -66,31 +74,25 @@ This document is the entry point for <surface>'s design. It states the problem, 
 | <Area 1> | <What's in the code> | <Constraints / known gaps> |
 | <Area 2> | <…> | <…> |
 
-(This table replaces the older "MVP cut" matrix. It describes implementation, not roadmap.)
+(Implementation, not roadmap.)
 
 ---
 
 ## Assumptions and open questions
 
-**Assumptions**
-
-- …
-
-**Decisions**
-
-- *<short label>.* **<choice>.** <one to two sentences of why>
-
-**Open questions**
-
-- *<short label>.* <question + what's blocking resolution>
-```
+(closing block)
+````
 
 ---
 
 ## Domain model (`01-domain-model.md`)
 
-```markdown
+If the code uses a different ID scheme, document that one instead and adjust the schema's `Id` pattern to match.
+
+````markdown
 # 01 — Domain Model
+
+**Status:** Draft · **Date:** YYYY-MM-DD · **Owner:** <Name>
 
 This page defines the entities <surface> manages, how they relate, how they are identified, and what queries the persistence layer must support. The wire / storage shape of these entities is formalised in [`canonical-types.schema.json`](canonical-types.schema.json).
 
@@ -159,17 +161,19 @@ Carries:
 
 ## Assumptions and open questions
 
-(standard closing block)
-```
+(closing block)
+````
 
 ---
 
-## Per-component spec (`02-…`, `03-…`, etc.)
+## Component page (`02-….md`, `03-….md`)
 
-```markdown
+````markdown
 # NN — <Component>
 
-<One-paragraph intro: what this component is, what page documents the higher-level frame.>
+**Status:** Draft · **Date:** YYYY-MM-DD · **Owner:** <Name>
+
+<One paragraph: what this component is, and which page covers the wider frame.>
 
 ---
 
@@ -178,13 +182,13 @@ Carries:
 1. <What this component owns.>
 2. <…>
 
-The component does **not** own: <list of explicit non-responsibilities. Useful for cross-cutting clarity.>
+The component does **not** own: <explicit non-responsibilities>
 
 ---
 
 ## <Contract / API / Routes / Surface>
 
-<Adapted to component type. Examples:>
+<Use the subsections that fit the component. Examples:>
 
 ### Routes
 
@@ -217,7 +221,7 @@ publicSurface(args): ReturnType
 
 ---
 
-## <Implementation layout>
+## Implementation layout
 
 ```
 <file tree showing where the component's source lives>
@@ -229,19 +233,21 @@ publicSurface(args): ReturnType
 
 ## Assumptions and open questions
 
-(standard closing block)
-```
+(closing block)
+````
 
 ---
 
 ## Architecture principles (global)
 
-```markdown
+A per-package architecture page (`NN-architecture.md`) uses the numbered-page header, opens with a Read first link to this page, and covers only the package's own layout, boundaries, and deltas.
+
+````markdown
 # Architecture Principles
 
 **Status:** Draft · **Date:** YYYY-MM-DD · **Owner:** <Name> · **Scope:** Repo-wide
 
-This page defines **how** the <repo> code is organised. It is the canonical reference for "the runtime", "the experience", "ports", and "adapters" everywhere in the repo.
+This page defines **how** the <repo> code is organised. It is the canonical reference for <the architecture terms it defines, e.g. "ports" and "adapters"> everywhere in the repo.
 
 ---
 
@@ -280,7 +286,7 @@ Rules:
 
 ---
 
-## TypeScript / language configuration
+## Language configuration
 
 <Standard settings, project references, strictness>
 
@@ -302,49 +308,24 @@ Rules:
 
 ## Per-package specs
 
-<Pointer to where per-package specs layer on top of this document>
+<Where per-package specs live, e.g. `.specs/<package>/specs/`. State the location; do not link to a package's pages.>
 
 ---
 
 ## Assumptions and open questions
 
-(standard closing block)
-```
-
----
-
-## Design guidelines (global)
-
-The `design-guidelines.md` page is authored by the companion
-[design-guidelines skill](../../design-guidelines/SKILL.md). It handles greenfield
-questions and adoption of existing design decisions, then produces the canonical page
-from its [page template](../../design-guidelines/references/page-template.md).
-Package differences use `NN-design.md` or an existing equivalent with a Read first link.
-Adopted policy, observed implementation, and existing enforcement remain distinct.
-
-## Mobile design guidelines (global)
-
-The `mobile-design-guidelines.md` page is authored by the companion
-[mobile-design-guidelines skill](../../mobile-design-guidelines/SKILL.md). It tailors a
-generic [mobile baseline](../../mobile-design-guidelines/references/baseline.md) to the
-project and produces the page from its
-[page template](../../mobile-design-guidelines/references/page-template.md). The page
-opens with a Read first link to `design-guidelines.md`, which governs on overlap.
-Package differences use `NN-mobile-design.md` or an existing equivalent.
-
-## Development guidelines (global)
-
-The `development-guidelines.md` page is **not templated here.** It is authored by the companion
-`development-guidelines` skill (see [`../../development-guidelines/SKILL.md`](../../development-guidelines/SKILL.md)),
-which detects the repo's languages and coding style and assembles the page from per-language
-templates. spec-creator's Phase 3 invokes that skill rather than hand-writing the page — so the
-page skeleton lives there, with the templates, not duplicated here where it would drift.
+(closing block)
+````
 
 ---
 
 ## Canonical-types schema (`canonical-types.schema.json`)
 
-JSON Schema Draft 2020-12. Two-layer pattern: global schema for shared types, per-package schemas that `$ref` it.
+JSON Schema Draft 2020-12, one `$def` per entity. The global schema holds shared types, and per-package schemas `$ref` it.
+
+- Include only fields the code has. A field described as "Reserved for next iteration" is false; leave it out and record the gap as an Open question.
+- Typical shared types: `Id`, `Timestamp`, `Url`, `Email`, `Bytes`, `Milliseconds`, `ErrorEnvelope`, `NonEmptyString`. The skeleton shows some of them; include a type only under the [layering rules](conventions.md#layered-structure).
+- In a single-project repo, put the entities straight into `.specs/canonical-types.schema.json` and use local `#/$defs/…` references.
 
 ### Global schema skeleton
 
@@ -410,5 +391,3 @@ JSON Schema Draft 2020-12. Two-layer pattern: global schema for shared types, pe
   }
 }
 ```
-
-A type belongs in the **global** schema only when at least two apps reference it. Promote on demand, not speculatively.

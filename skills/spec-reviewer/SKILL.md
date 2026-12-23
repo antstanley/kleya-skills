@@ -1,103 +1,76 @@
 ---
 name: spec-reviewer
-description: Review a canonical or change spec for inconsistencies, divergence, and implementation status, using semi-formal certificate templates. Three modes — (1) a change spec vs the canonical spec it targets (broken references, stale targets, contradictions); (2) a canonical spec vs the code (missing or incorrect implementations, and shipped features the spec never captured); (3) a change spec vs the code (whether its delta has shipped — none/partial/implemented — and which gaps remain). Triggers on "review the spec", "does the implementation match the spec", "find spec divergences", "review design drift", or "has this change spec been implemented".
+description: Check the specs and guidelines in a repo's .specs/ directory against each other or against the code, and report a verdict without editing them. Use to review a spec, change spec or RFC, or to ask whether the code still matches the spec, whether a change spec is finished, or whether the code or UI follows the project's written coding, design or mobile guidelines (design drift). Not for writing or merging specs (use spec-creator) or judging whether a patch works (use reasoning-semiformally).
 ---
 
 # Spec Reviewer
 
-A skill for reviewing specifications with a disciplined, certificate-style method: state premises, resolve every reference through a fixed sequence, trace concrete claims, classify each divergence, and end with a verdict and actionable suggestions. It catches the failure modes that ordinary reading misses — a change spec that points at a heading that no longer exists, a canonical page that quietly describes a feature the code never shipped.
+Review a spec by certificate: state premises, resolve every reference or claim through a fixed sequence, classify what does not match, and end with a verdict from a fixed rubric. Tie every reported issue to a specific reference that did not resolve, a claim that did not map to code, or a contradiction between two passages — never to an impression.
 
-This skill is a companion to **spec-creator**. It reviews the specs that skill produces and obeys its conventions. Read [`spec-creator`'s `SKILL.md`](../spec-creator/SKILL.md) first if you have not; this skill assumes the canonical-vs-change distinction, the layered structure, and the "describes-what-exists" core principle, and does not restate them.
+A **canonical spec** describes what exists in the current branch. A **change spec** proposes a change to one. Both follow spec-creator's [conventions](../spec-creator/references/conventions.md); read them first for the layout and page format.
 
-The review method is a semi-formal certificate procedure: literal numbered steps, a resolution sequence with STOP rules, mandatory checkpoints before any verdict, and a worked example. Each mode has its own full template — [`references/r1-change-vs-canonical.md`](references/r1-change-vs-canonical.md), [`references/r2-canonical-vs-code.md`](references/r2-canonical-vs-code.md), and [`references/r3-change-vs-code.md`](references/r3-change-vs-code.md) — read the relevant one before reviewing; do not reconstruct the steps from memory.
+**A canonical body claim that no code backs is a divergence.** Surface it; never soften it to "deferred" or edit the body to match a half-built feature. Adopted guideline rules are policy, not implementation claims; R2 says how to review them.
 
-## Core principle
+## Choose the mode
 
-**A review produces a verdict backed by traced evidence, not an impression.** Every issue the review reports is tied to a specific reference that did not resolve, a specific spec claim that did not map to code, or a specific contradiction between two pieces of prose. The verdict follows a fixed rubric, so the same spec earns the same verdict regardless of who runs the review.
+| Mode | Question | Typical requests |
+|---|---|---|
+| **R1** — change spec vs canonical spec | Do its references resolve, and does it contradict what stays in force? Used before acceptance or merge. | "review this change spec", "is the change spec consistent with the spec", "validate the change spec before merge", "does this RFC still line up with the spec" |
+| **R2** — canonical spec vs code | What does the spec claim that the code lacks (missing) or does differently (incorrect), and what does the code ship that the spec omits (unspec'd)? | "does the implementation match the spec", "check the spec against the code", "find spec divergences", "is the spec still accurate", "audit the spec against what we built", "review design drift", "has the UI drifted from our guidelines" |
+| **R3** — change spec vs code | Has the proposed delta shipped (NONE / PARTIAL / IMPLEMENTED), and which gaps remain? | "has this change spec been implemented", "is the change spec done", "how much of the change spec is implemented", "did we finish the tagging change", "is this RFC ready to mark Implemented" |
 
-The skill inherits spec-creator's reality rule and uses it as the test for its code-facing modes: **a canonical body claim that no code backs is a divergence.** The reviewer's job is to surface it — flag it, route it to an Open question or a change spec — never to soften it into "deferred" or quietly edit the body to match a half-built feature.
+If the request names no comparison ("review the spec"), use R1 for a change spec and R2 for a canonical spec.
 
-## Model & effort
+Combine modes in this order, each with its own verdict block:
 
-Reviewing is the reasoning-heavy, analytical role — tracing references and running the
-semi-formal certificate templates. It runs **inline on the session model**, so give it a
-capable one; nothing pins the model here. If you want it enforced on a specific model, it is
-self-contained enough (spec + code → verdict) to dispatch as a `Workflow` `agent()` with the
-model and effort you choose. See spec-creator's
-[`model-policy.md`](../spec-creator/references/model-policy.md).
+- **Full spec-set review: R2, then R1.** Run R2 on each canonical page, then R1 on each pending change spec. Say where a divergence R2 found affects a section the change spec also touches.
+- **Clearing a change spec for merge: R3, then R1.** If the user also wants the canonical set reviewed, run R2 first. R3 must return IMPLEMENTED before the status moves to `Implemented`; R1 confirms the delta still fits the canonical spec before the merge.
 
-## When to apply this skill
+Do not use this skill to write or change a spec; that is spec-creator's job.
 
-Three review modes. Pick by what the user points at.
+Skip the templates in two cases:
 
-- **Change-spec consistency review (Template R1).** The user has a change spec under `.specs/changes/` and wants it checked against the canonical spec it targets — before acceptance or before merge. Triggers: "review this change spec", "is the change spec consistent with the spec", "validate the change spec before merge", "does this RFC still line up with the spec".
-- **Spec–code conformance review (Template R2).** The user wants the canonical spec checked against the implementation: what the spec claims that the code lacks (missing), what the code does differently (incorrect), and what the code ships that the spec never mentions (unspec'd). Triggers: "does the implementation match the spec", "check the spec against the code", "find spec divergences", "is the spec still accurate", "audit the spec against what we built".
-- **Change-spec implementation review (Template R3).** The user wants to know whether a change spec's proposed delta has actually shipped — and if only partly, which gaps remain. The output is an implementation status (NONE / PARTIAL / IMPLEMENTED) with a gap list. Triggers: "has this change spec been implemented", "is the change spec done", "how much of the change spec is implemented", "did we finish the tagging change", "is this RFC ready to mark Implemented".
-
-Modes can run together when the user asks for a full review ("review the whole spec set"): run R2 on each canonical page, then R1 on any pending change spec. Use R3 instead of R1 when the question is about implementation progress rather than consistency — and R3 then R1 in sequence when confirming a change spec is both fully built and still consistent before flipping it to Implemented and merging.
-
-Skip if the request is to *write* or *change* a spec rather than review one — that is spec-creator's job. Skip the certificate templates for a one-line typo fix in a spec; just fix it.
-
-## Inputs
-
-Resolve these before reviewing.
-
-1. **Locate the spec set.** Find `.specs/` (global) and `.specs/<package>/specs/` (per-package). Read `.specs/README.md` to learn the layout. For R1 and R3, also locate the change spec under `.specs/changes/`.
-2. **Read the canonical pages in scope, end to end.** You cannot judge a delta or a claim without the base. Read the canonical schema (`canonical-types.schema.json`) too — many divergences are schema-vs-prose or schema-vs-code. For R3, read the change spec's `Type changes` fragment and `Implementation notes` closely — they name the entities, fields, migrations, and call sites the code must show.
-3. **For R2 and R3, locate the implementing code.** For R2, map each canonical page to the package, module, or routes it describes. For R3, start from the change spec's `Implementation notes` `file:line` pointers and widen as needed. If the mapping is unclear, ask the user which paths to check rather than guessing.
-4. **Confirm the mode.** State which template you are applying (R1, R2, R3, or a combination) before producing the review, so the user can redirect if you picked wrong.
+- The request or the spec change is trivial (a typo, a date bump, formatting). Review it normally; if the request is to fix a one-line typo, just fix it.
+- There are no references to resolve and no code to map: one self-contained prose page with no entities or cross-links. Review it normally.
 
 ## Workflow
 
-### 1 — Decide whether the templates apply
+### 1 — Gather the inputs
 
-The certificate templates exist to catch cross-reference and cross-artifact errors. Skip them, and review normally, when:
-
-- The spec change is trivial (a typo, a date bump, a formatting fix).
-- There are no references to resolve and no code to map (a single self-contained prose page with no entities, no cross-links).
-
-Otherwise apply the matching template literally, including R2's guidelines/visual-claims
-adaptation when reviewing adopted policy or rendered/interaction behavior. Separate policy
-adoption from implementation compliance; source inspection alone cannot establish every
-visual or interaction claim.
-
-For design-drift requests, also read [references/design-drift.md](references/design-drift.md).
-It applies R2 to global/package design policy, current UI evidence and significant
-unspecified patterns, with a scoped report and evidence record. It does not add a new
-verdict system or authorize redesign.
+1. **Locate the spec set.** Read `.specs/README.md` for the layout. Global pages are in `.specs/`; per-package pages are in `.specs/<package>/specs/` or, when co-located, `<package-location>/.specs/`. Change specs are in `.specs/changes/`.
+2. **Read the canonical pages in scope end to end**, plus their `canonical-types.schema.json`; many divergences are schema-vs-prose or schema-vs-code. For R1 and R3, read the whole change spec.
+3. **For R2 and R3, locate the code.** For R2, map each page to the package, module, or routes it describes. For R3, start from the `file:line` pointers in the change spec's `Implementation notes` and widen as needed. If the mapping is unclear, ask the user which paths to check.
+4. **State the mode** (R1, R2, R3, or a combination) so the user can redirect you, then continue.
 
 ### 2 — Apply the template
 
-Open the matching template — [`references/r1-change-vs-canonical.md`](references/r1-change-vs-canonical.md) (change spec vs canonical), [`references/r2-canonical-vs-code.md`](references/r2-canonical-vs-code.md) (canonical vs code), or [`references/r3-change-vs-code.md`](references/r3-change-vs-code.md) (change spec vs code) — and follow it step by step. Write out each step's result; do not summarize past a checkpoint. The resolution sequences (which page/heading/symbol/code-counterpart a reference points to) are mandatory — trace each one rather than assuming the obvious target.
+Read the template for the mode and follow it literally; do not reconstruct it from memory.
 
-When modes combine:
+- **R1:** [references/r1-change-vs-canonical.md](references/r1-change-vs-canonical.md)
+- **R2:** [references/r2-canonical-vs-code.md](references/r2-canonical-vs-code.md). When comparing the UI with design or mobile design guidelines, including any design-drift request, also read [references/design-drift.md](references/design-drift.md).
+- **R3:** [references/r3-change-vs-code.md](references/r3-change-vs-code.md)
 
-- **R2 + R1 (full spec-set review):** run R2 first (establish whether the canonical base is itself accurate), then R1 (check the proposed delta against that base). A change spec built on a stale canonical page is worth knowing about before reviewing the delta.
-- **R3 + R1 (clearing a change spec to Implemented/merge):** run R3 first (confirm the code is fully built), then R1 (confirm the change spec is still consistent with canonical). Only flip the change spec to Implemented when R3 returns IMPLEMENTED.
+Background in spec-creator, to read with the template:
 
-### 3 — Report the verdict and suggestions
+- R1 and R3: [change-specs.md](../spec-creator/references/change-specs.md) — the change-spec document structure, lifecycle, and merge procedure.
+- R1 and R2: [checklist.md](../spec-creator/references/checklist.md) — the structural rules. "Change specs" and "Cross-links" apply to R1; "Branch reality", "Schema sidecar", and "Cross-links" apply to R2.
 
-Each template ends with a fixed verdict block (`VERDICT / CONFIDENCE / SUMMARY`) followed by concrete, actionable suggestions — one per issue found, phrased as the edit that resolves it. Map each suggestion to a remedy that respects spec-creator's rules:
+### 3 — Report
 
-- **Stale or broken reference in a change spec** → fix the path/heading, or refresh the Modify block against the current canonical text.
-- **Contradiction between change spec and canonical** → resolve in the change spec (it is the document allowed to describe the future), never by silently editing the canonical body.
-- **Implementation claim with no code (R2)** → flag as a divergence; offer to move the unsupported implementation claim to an Open question or to draft a change spec. Do not edit the body to pretend the feature exists. Preserve adopted policy and report its conformance gaps separately under R2's guidelines adaptation.
-- **Code feature absent from the spec (R2)** → offer to add a body section (the code is the reality), following spec-creator's section conventions.
-- **Incorrect implementation (R2)** → name which side is the intended source of truth, and route accordingly: spec stale → update the page; code wrong → flag to the user, the fix is a code change, not a spec edit.
-- **Unimplemented or partial change spec (R3)** → report the status and the gap list; the next steps are code changes that close the gaps, and the change spec stays at `Accepted`. When R3 returns IMPLEMENTED, the next step is the lifecycle move — flip the change spec to `Implemented` and proceed to merge (R1 + the merge procedure). The reviewer does not write the missing code or flip the status unprompted.
+Give the written-out steps and the template's verdict block in your reply. Write a report file only when the user asks for one, or when a record of this review already exists and needs updating.
 
-The reviewer suggests and routes; it does not rewrite canonical pages or change specs unprompted. Offer the edits; let the user choose. When the user accepts an edit that writes or changes a spec, that work is **spec-creator's** — hand back to it for the actual authoring and its Phase 4 cross-link pass.
+End with one concrete fix per issue, naming its anchor (path, heading, `file:line`, or field) and the edit that resolves it. The template says which remedy fits each kind of issue.
+
+Suggest and route; do not rewrite canonical pages or change specs, write missing code, or flip a status unprompted. When the user accepts a spec edit, hand it to the skill that owns the page: `development-guidelines`, `design-guidelines`, or `mobile-design-guidelines` for its own page, and `spec-creator` for everything else.
 
 ## When invoked by spec-creator
 
-spec-creator may delegate here at three points: after drafting a change spec (run R1 to confirm the delta is consistent before presenting it); during its investigation phase when the user reports the code may have drifted from an existing spec (run R2 to enumerate divergences before any rewrite); and when the user asks to merge a change spec (run R3 first to confirm the proposed delta has actually shipped before the merge proceeds). In each case the spec set, owner, and date are already established — skip input step 1, confirm the mode, and produce the review. spec-creator owns any resulting edits and the final cross-link pass.
+| Point | Run |
+|---|---|
+| A change spec has been drafted, before it is presented | R1 |
+| Investigation, when the user reports that code may have drifted from a spec | R2, before any rewrite |
+| The user asks to merge a change spec | R3, then R1, before the merge proceeds |
 
-## Reference files
+The spec set, owner, and date are already established: skip input 1, state the mode, and return the review. spec-creator owns the resulting edits.
 
-- [`references/r1-change-vs-canonical.md`](references/r1-change-vs-canonical.md) — **R1**, the change-spec-vs-canonical template: reference resolution, consistency trace, schema check, verdict rubric, worked example. Read before reviewing a change spec.
-- [`references/r2-canonical-vs-code.md`](references/r2-canonical-vs-code.md) — **R2**, the canonical-vs-code template: claim resolution forward pass, coverage reverse pass, divergence classification, verdict rubric, worked example. Read before reviewing a spec against the implementation.
-- [`references/r3-change-vs-code.md`](references/r3-change-vs-code.md) — **R3**, the change-spec-vs-code template: expectation extraction, implementation resolution, status determination (NONE / PARTIAL / IMPLEMENTED), gap list, worked example. Read before checking whether a change spec has shipped.
-- [`../spec-creator/references/change-specs.md`](../spec-creator/references/change-specs.md) — the change-spec document type and merge procedure. Read before R1 and R3; the merge plan is what R1 protects, and R3 gates the move to Implemented before that merge.
-- [`../spec-creator/references/checklist.md`](../spec-creator/references/checklist.md) — the pre-handoff checklist. Its Branch-reality and Cross-links sections are the structural rules R1 and R2 verify against.
-
-- [`references/design-drift.md`](references/design-drift.md) — design-specific R2 comparison, evidence freshness, inheritance and remediation routing; read for design-drift requests.
+A review needs only the spec and the code, so a sub-agent can run it.

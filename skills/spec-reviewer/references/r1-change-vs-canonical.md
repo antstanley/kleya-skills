@@ -1,8 +1,8 @@
 # Review Template R1: Change Spec vs Canonical Spec
 
-This template tells you exactly what to do at each step. Follow it literally. Do not skip steps. Do not summarize — write out each step's result before moving to the next. It is a semi-formal certificate procedure: state premises, resolve every reference through a fixed sequence, trace concrete claims, then deliver a verdict by rubric.
+Use to check one change spec (under `.specs/changes/`) against the canonical pages it targets: its delta must point at real canonical anchors and contradict nothing that stays in force.
 
-Use when reviewing a single change-spec document (under `.specs/changes/`) against the canonical pages it targets. The change spec is the artifact under review. You are verifying that its proposed delta references real canonical anchors and contradicts nothing that stays in force.
+Do every step in order. Write out each step's result before starting the next; do not summarize or skip.
 
 ## Procedure
 
@@ -10,19 +10,25 @@ Use when reviewing a single change-spec document (under `.specs/changes/`) again
 Write exactly three lines:
 
 ```
-P1: The change spec targets [list every canonical page + heading named in its Affected spec pages table].
+P1: The change spec targets [list every canonical page in its Affected spec pages table, with the headings its Proposed changes blocks name].
 P2: The intended delta is [one sentence: what the change spec proposes to change].
 P3: Must not contradict [one sentence: the canonical claims that remain in force after the change].
 ```
 
 **Step 2: Reference resolution.**
-For EACH entry in the `Affected spec pages` table AND each `Proposed changes` block, resolve its target through this exact sequence. Write out each sub-step:
+For EACH entry in the `Affected spec pages` table AND each `Proposed changes` block, resolve its target through this exact sequence. Write out each sub-step. STOP ends the sequence for that entry, not the review:
 
 1. Does the named canonical file exist at the given relative path (resolved from `.specs/changes/`)? If no → UNRESOLVED (broken target). STOP.
 2. Does the named section / heading exist on that page? If no → UNRESOLVED (heading not found). STOP.
-3. For a **Modify** or **Remove** block: does the canonical section currently contain the text the block claims to change or delete? If no → STALE REFERENCE (the canonical page has moved on since the change spec was drafted). STOP.
+3. For a **Modify** or **Remove** block: does the canonical section currently contain the text the block quotes as current? If the block quotes none, use the text it describes and suggest adding the quote. If no → STALE REFERENCE (the canonical page has moved on since the change spec was drafted). STOP.
 4. For an **Add** block: does the canonical section already contain an equivalent claim? If yes → DUPLICATE (the change adds what already exists). STOP.
 5. Otherwise → RESOLVED.
+
+Three targets need care:
+
+- **A page or section the change spec says it creates** is expected to be absent: → RESOLVED (new). If it already exists → DUPLICATE.
+- **A table entry that names no section** needs only sub-step 1.
+- **A `canonical-types.schema.json` entry** has `$defs`, not headings. Check that the file exists here and check its contents in Step 4. The `Type changes` fragment counts as its block for coverage.
 
 Then check coverage in both directions. Write one line per mismatch:
 
@@ -49,16 +55,16 @@ INTERNAL: [do any two Proposed-changes blocks disagree? does a block describe an
 For the `Type changes` `$defs` fragment (skip if the change touches no entities):
 
 ```
-- $ref resolution: every $ref points to a global shared type or a $def in this fragment → [all RESOLVED | UNRESOLVED: <which>].
+- $ref resolution: every $ref points to a global shared type, a $def in this fragment, or an existing $def in the schema the fragment folds into → [all RESOLVED | UNRESOLVED: <which>].
 - Modified entity base: the fragment's base shape matches the canonical entity's current shape, so the diff is real and not a silent full rewrite → [MATCHES | DRIFT: <field>].
 - Prose/schema parity: every entity named in Proposed-changes prose has a $def, and every $def is referenced in prose → [MATCHED | ORPHAN: <which>].
 ```
 
 **Step 5: Open issues / edge cases.**
-List 1–3 things the change spec leaves ambiguous or unhandled (an entity it references but never schematizes; a relationship it changes on one page but not its mirror page; a `Merge plan` step that targets a section not in `Proposed changes`). If none exist, write: "No unhandled gaps identified."
+List everything the change spec leaves ambiguous or unhandled (an entity it references but never schematizes; a relationship it changes on one page but not its mirror page; a `Merge plan` step that targets a section not in `Proposed changes`). If none exist, write: "No unhandled gaps identified."
 
 **Step 6: Verdict.**
-Use this decision rubric:
+Use the first line that applies:
 
 - INCONSISTENT: Step 2 found UNRESOLVED or STALE REFERENCE, OR Step 3 found CONTRADICTS (against canonical or internal), OR Step 4 found an UNRESOLVED `$ref` or DRIFT.
 - CONCERNS: Step 2 found DUPLICATE / COVERAGE GAP / UNLISTED TARGET, OR Step 4 found ORPHAN, OR Step 5 found gaps that could break the merge.
@@ -72,8 +78,13 @@ VERDICT: [CONSISTENT | LIKELY_CONSISTENT | CONCERNS | INCONSISTENT]
 CONFIDENCE: [high | medium | low]
 SUMMARY: [one sentence explaining the verdict]
 SUGGESTIONS:
-- [one actionable fix per issue — the edit that resolves it]
+- [one per issue: the anchor (path, heading, or field) and the edit that resolves it]
 ```
+
+Remedies:
+
+- **Broken or stale reference** → fix the path or heading, or refresh the Modify block against the current canonical text.
+- **Contradiction with canonical** → resolve it in the change spec, the document allowed to describe the future; never by silently editing the canonical body.
 
 ## Worked Example
 
@@ -90,8 +101,8 @@ REFERENCE RESOLUTION:
 - 01-domain-model.md → Entities (Add):
   1. File exists at .specs/editor/specs/01-domain-model.md? YES.
   2. Heading "## Entities" exists? YES.
-  3. Add block — does Entities already define Tag? NO.
-  4. → RESOLVED.
+  4. Add block — does Entities already define Tag? NO.
+  → RESOLVED.
 - 01-domain-model.md → Relationships (Modify):
   1. File exists? YES. 2. "## Relationships" exists? YES.
   3. Modify block claims to change the Entry relationships line — does that line exist? YES.
@@ -128,9 +139,3 @@ SUGGESTIONS:
 - Update the Affected spec pages table, the persistence Proposed-changes block heading, and the Merge plan to point at .specs/editor/specs/04-persistence-and-export.md.
 - Re-verify the "object stores" heading exists on the renamed page before re-running the review.
 ```
-
-## Common Mistakes to Avoid
-
-1. **Skipping reference resolution.** Do not assume a `Proposed changes` block points at a heading that exists. Walk the file → heading → current-text sequence every time; renamed pages and edited headings are the most common merge-breakers.
-2. **Editing instead of suggesting.** The reviewer surfaces issues and proposes the edit. Authoring the fix to a canonical page or a change spec is spec-creator's job — hand back rather than rewriting unprompted.
-3. **Vague verdicts.** Every issue in SUGGESTIONS must name a concrete anchor (a path, a heading, a field) and the edit that resolves it — not "some references look off".

@@ -1,8 +1,8 @@
 # Review Template R3: Change Spec vs Implemented Code
 
-This template tells you exactly what to do at each step. Follow it literally. Do not skip steps. Do not summarize — write out each step's result before moving to the next. It is a semi-formal certificate procedure: state premises, extract the proposed changes as concrete code-level expectations, resolve each against the code through a fixed sequence, then deliver an implementation-status verdict by rubric.
+Use to check whether a change spec's proposed delta has shipped, for example before moving its `Status` from `Accepted` to `Implemented`, or before a merge. The change spec is the source of truth for what should exist; the code is checked against it.
 
-Use when validating whether a change spec's proposed delta has actually shipped — for example before flipping its `Status` from `Accepted` to `Implemented`, or before a merge. The change spec is the source of truth for what *should* exist; the code is checked against it. The answer is one of NONE, PARTIAL, or IMPLEMENTED, and for PARTIAL the template enumerates the gaps.
+Do every step in order. Write out each step's result before starting the next; do not summarize or skip.
 
 ## Procedure
 
@@ -23,49 +23,54 @@ EXPECTATION [n]: [what the code must do or have — concrete and checkable]
   SOURCE: [Type changes $def | Implementation notes step N | Proposed changes block → page → heading]
 ```
 
-Pull from each source:
+Pull from every source; the prose alone undercounts the work:
 
 - **Type changes fragment** — every new `$def` is a new type/entity the code must define; every added field on a modified entity is a field the code must carry.
-- **Implementation notes** — each `file:line` pointer and each numbered step is a concrete edit the code must show (a new store, a wired-up call site, a migration).
-- **Proposed changes prose** — any behavior, route, contract, or limit the merged-form prose describes is an expectation, even when Implementation notes omit it.
+- **Implementation notes** — each `file:line` pointer and each numbered step is a concrete edit the code must show (a new store, a wired-up call site, a migration). Give each its own row.
+- **Proposed changes prose** — any behavior, route, contract, or limit the merged-form prose describes is an expectation, even when Implementation notes omit it. For a **Remove** block, the expectation is that the code no longer has the thing.
 
 **Step 3: Implementation resolution.**
-For EACH expectation, locate its counterpart in code using this exact sequence. Write out each sub-step:
+For EACH expectation, locate its counterpart in code using this exact sequence. Write out each sub-step. STOP ends the sequence for that expectation, not the review:
 
 1. Is there a symbol (type, field, function, route, store, migration) matching the expectation in the module the Implementation notes name? If yes → compare shape, then STOP.
 2. Is it defined elsewhere in the package? Search. If yes → compare shape, then STOP.
 3. Is it provided by a dependency or framework (e.g. a route registered via config, a column added by an ORM migration)? If yes → resolve there, then STOP.
 4. None of the above → ABSENT.
 
+A matching name proves nothing: compare the shape (fields, including inherited ones; signature; store version; route path) with the proposal.
+
+For a removal, run the same search and classify the change, not the code: nothing left → PRESENT (the change is in place); partly removed → DIVERGENT; still in place → ABSENT.
+
 Classify each expectation:
 
 ```
 EXPECTATION [n]: [text]
-  → PRESENT at [file:line], matches the proposed shape: IMPLEMENTED
-  → PRESENT at [file:line], but [shape / name / call site / migration differs from the proposal]: DIVERGENT — [detail]
+  → FOUND at [file:line], matches the proposed shape: PRESENT
+  → FOUND at [file:line], but [shape / name / call site / migration differs from the proposal]: DIVERGENT — [detail]
   → no counterpart in code: ABSENT
+  → required rendered or interaction evidence unavailable: UNVERIFIED — [evidence needed]
 ```
 
 **Step 4: Status determination.**
 Tally the results:
 
 ```
-IMPLEMENTED: [count] · DIVERGENT: [count] · ABSENT: [count]  (of [total] expectations)
+PRESENT: [count] · DIVERGENT: [count] · ABSENT: [count]  (of [total] expectations)
 ```
 
-Apply this rubric:
+Add `· UNVERIFIED: [count]` when there are any. Then apply this rubric:
 
-- NONE: every expectation is ABSENT.
-- PARTIAL: at least one expectation is IMPLEMENTED and at least one is ABSENT or DIVERGENT.
-- IMPLEMENTED: every expectation is IMPLEMENTED (no ABSENT, no DIVERGENT).
+- NONE: no expectation is PRESENT or DIVERGENT. If any is UNVERIFIED, say in SUMMARY that those are unproven, not known to be missing.
+- PARTIAL: at least one expectation is PRESENT or DIVERGENT, but not all are PRESENT.
+- IMPLEMENTED: every expectation is PRESENT.
 
 **Step 5: Gap list.**
-For each ABSENT or DIVERGENT expectation, write:
+For each expectation that is not PRESENT, write:
 
 ```
 GAP: [the expectation]
-  STATUS: [ABSENT | DIVERGENT]
-  WHAT'S MISSING: [the specific code to add or correct]
+  STATUS: [ABSENT | DIVERGENT | UNVERIFIED]
+  WHAT'S MISSING: [the specific code to add, correct, or remove, anchored to a file:line or module; for UNVERIFIED, the exact evidence needed]
   SOURCE: [where in the change spec this expectation came from]
 ```
 
@@ -77,24 +82,20 @@ Write exactly:
 ```
 IMPLEMENTATION STATUS: [NONE | PARTIAL | IMPLEMENTED]
 CONFIDENCE: [high | medium | low]
-COMPLETION: [n of m expectations implemented]
+COMPLETION: [n of m expectations present]
 SUMMARY: [one sentence explaining the status]
 NEXT STEPS:
-- [per gap: the code change that closes it; or, if IMPLEMENTED, the lifecycle move]
+- [per gap: the code change or evidence that closes it; or, if IMPLEMENTED, the lifecycle move]
 ```
 
-When the status is IMPLEMENTED, the next step is the lifecycle move: the change spec is ready to have its `Status` flipped to `Implemented` and then merged (run R1 and the merge procedure in [`../../spec-creator/references/change-specs.md`](../../spec-creator/references/change-specs.md)). When PARTIAL or NONE, the next steps are the code changes that close the gaps — the change spec stays at `Accepted`.
+- **IMPLEMENTED** → the lifecycle move: the `Status` can move to `Implemented`; then run R1 and the merge procedure in [change-specs.md](../../spec-creator/references/change-specs.md).
+- **PARTIAL or NONE** → close the gaps; the change spec stays at `Accepted`.
 
 ## Design-change evidence
 
-When an expectation concerns rendered appearance or interaction, resolve token/style and
-component sources and collect the relevant current render or interaction evidence. A new
-guidelines page proves policy was documented, not that the interface change shipped. Apply
-the distinction in [R2](r2-canonical-vs-code.md) when policy and implementation are mixed.
-If required visual evidence is unavailable, record the expectation as unverified with the
-exact evidence gap. Do not count it as implemented or return IMPLEMENTED; use PARTIAL
-when some work is established, or NONE when none is established, and explicitly state that
-missing evidence does not prove missing code. Do not merge on an unverified visual claim.
+When an expectation concerns rendered appearance or interaction, resolve its token, style, and component sources and collect current render or interaction evidence. A new guidelines page proves that policy was documented, not that the interface changed; when a change mixes the two, apply [R2's guidelines rules](r2-canonical-vs-code.md#guidelines-and-visual-claims).
+
+If the required evidence is unavailable, classify the expectation UNVERIFIED and state that missing evidence does not prove missing code. Do not merge on an unverified visual claim.
 
 ## Worked Example
 
@@ -120,21 +121,21 @@ EXPECTATION 4: a tag picker wired into the editor toolbar.
 IMPLEMENTATION RESOLUTION:
 EXPECTATION 1: Tag type.
   1. Symbol Tag in src/domain/tag.ts? YES — fields id, name, createdAt. Shape matches.
-  → PRESENT at src/domain/tag.ts:6: IMPLEMENTED.
+  → FOUND at src/domain/tag.ts:6: PRESENT.
 EXPECTATION 2: Entry.tagIds.
   1. Field tagIds on Entry in src/domain/entry.ts? NO.
   2. Defined elsewhere? NO. 3. From a dependency? NO.
   → ABSENT.
 EXPECTATION 3: tags store + version bump.
   1. tags store in src/db/schema.ts with bumped version? YES.
-  → PRESENT at src/db/schema.ts:22: IMPLEMENTED.
+  → FOUND at src/db/schema.ts:22: PRESENT.
 EXPECTATION 4: tag picker in toolbar.
   1. Tag picker component or call in src/ui/Toolbar.svelte? NO.
   2. Elsewhere in src/ui/? NO. 3. From a dependency? NO.
   → ABSENT.
 
 STATUS DETERMINATION:
-IMPLEMENTED: 2 · DIVERGENT: 0 · ABSENT: 2  (of 4 expectations)
+PRESENT: 2 · DIVERGENT: 0 · ABSENT: 2  (of 4 expectations)
 → PARTIAL.
 
 GAP LIST:
@@ -149,18 +150,10 @@ GAP: tag picker in toolbar
 
 IMPLEMENTATION STATUS: PARTIAL
 CONFIDENCE: high
-COMPLETION: 2 of 4 expectations implemented
+COMPLETION: 2 of 4 expectations present
 SUMMARY: The Tag type and tags store have shipped, but Entry.tagIds and the toolbar tag picker are not yet in the code.
 NEXT STEPS:
 - Add tagIds to the Entry type and parser in src/domain/entry.ts.
 - Wire the tag picker into src/ui/Toolbar.svelte:40.
 - Re-run R3 once both land; on IMPLEMENTED, flip the change spec to Implemented and proceed to merge (R1 + merge procedure).
 ```
-
-## Common Mistakes to Avoid
-
-1. **Extracting from prose only.** The `Proposed changes` blocks are spec-facing prose; on their own they undercount the work. Derive expectations from the `Type changes` fragment and `Implementation notes` too — those name the entities, fields, migrations, and call sites the code must show.
-2. **Calling it Implemented too early.** Entities existing is not the whole change. A migration not run, a call site not wired, or a field not added means PARTIAL — every expectation must be PRESENT for IMPLEMENTED.
-3. **Trusting the obvious symbol.** A matching name is not proof; compare the *shape* (fields, signature, store version, route path) against what the change spec proposes. A shape that differs is DIVERGENT, not IMPLEMENTED.
-4. **Vague gaps.** Each gap must name the concrete code to add or correct, anchored to a `file:line` or module — not "tagging isn't finished".
-5. **Editing instead of suggesting.** The reviewer reports status and the gaps; it does not implement the missing code or flip the change spec's status unprompted. Surface the next steps and let the user act.

@@ -13,9 +13,9 @@ restate rules design-guidelines already owns; link them.
 Read first: [design guidelines](design-guidelines.md). That page governs where the two
 overlap; this page adds mobile detail.
 
-<Which surfaces are used on phones and tablets, which are desktop-only, and what mobile
-discipline the project adopts. For a greenfield project, state that the UI, breakpoint
-configuration, and enforcement are not yet implemented.>
+<Which surfaces are used on phones and tablets, and what mobile discipline the project
+adopts. For a greenfield project, state that the UI, breakpoint configuration, and
+enforcement are not yet implemented.>
 
 ## Context and authority
 
@@ -54,8 +54,9 @@ view; persistent action bar, if adopted, and which actions it holds; tap-to-call
 
 ## Touch interaction and forms
 
-<Target size and spacing (state whether it is project policy or a standard minimum);
-thumb reach; edge gestures; no hover dependence; tap feedback; form length and fields.>
+<Target size, spacing and allowed exceptions (state whether it is project policy or a
+standard minimum); thumb reach; edge gestures; no hover dependence; tap feedback; form
+length and fields.>
 
 ## Interruptions, motion, and performance
 
@@ -66,9 +67,8 @@ tooling only after verifying they exist.>
 ## Accessibility on mobile
 
 <Inherited target from design-guidelines and the mobile-relevant criteria (reflow, resize
-text, orientation, target size, pointer gestures, hover/focus content, focus not obscured),
-using the criteria table in tailoring.md. Separate stronger project policies from standard
-minima.>
+text, orientation, target size, pointer gestures, hover/focus content, focus not obscured).
+Separate stronger project policies from standard minima.>
 
 ## Search visibility
 
@@ -77,17 +77,21 @@ applicable: <reason>".>
 
 ## Mobile definition of done
 
+<Applies to UI tasks on the surfaces above, alongside the Design definition of done when
+that page exists.>
+
 | Requirement | Scope and expected result | Evidence | Existing enforcement |
 |---|---|---|---|
-| Layout reflow | <changed screens at 360 px and each breakpoint: single column, no sideways page scroll; no loss at 320 px> | Rendered check at each width | <verified command or manual review> |
+| Layout and reflow | <changed screens with representative long content: single column in priority order at 360 px, the adopted layout at each breakpoint, no sideways page scroll; no lost content or functionality at 320 px> | Rendered check at each width | <verified command or manual review> |
 | Tap targets | <changed controls meet the adopted size and spacing> | Rendered inspection | <...> |
 | No hover dependence | <everything revealed on hover is reachable by tap> | Touch interaction check | <...> |
 | Rotation | <changed journeys survive portrait and landscape> | Device or emulator check | <...> |
-| Performance | <changed page meets the adopted load target on a throttled connection> | Measurement with named tooling | <...> |
+| Forms | <changed forms work by tapping, scrolling, and rotating> | Device or emulator check | <...> |
+| Performance | <changed page meets the adopted load target on a throttled connection; load, input responsiveness, and layout shift recorded> | Measurement with verified tooling, or manual | <...> |
+| Real devices | <before launch of a major surface: key journeys across the supported matrix, in the conditions of use, such as outdoor glare> | Real-device check | <...> |
 
-<Evidence labels: verified / failed / not tested / not applicable (with rationale). Record
-revision, device or emulator, OS, browser, viewport, orientation, and network profile.
-Emulation is not a real-device result. Missing evidence remains not tested.>
+<Record results in an evidence record, with the labels and environment fields in
+design-guidelines' evidence template. Emulation is not a real-device result.>
 
 ## Assumptions and open questions
 
@@ -111,14 +115,13 @@ Emulation is not a real-device result. Missing evidence remains not tested.>
   Write this only after verifying the file and value.
 - **Enforcement:** "The visual test command renders checkout at 360 and 768 px." Name the
   real command only after inspecting it.
-- **Gap:** "The viewport meta tag sets `maximum-scale=1`, which blocks zoom. Which change
-  removes it?" Keep this in Open questions and report it.
+- **Gap:** "The viewport meta tag sets `maximum-scale=1`, which blocks zoom in
+  browsers that honour it. Which change removes it?" Keep this in Open questions and report it.
 - **Departure from baseline:** "*Touch targets.* **36 × 36 CSS px in the dense admin
   tables.** Confirmed by the owner for desktop-first staff use; still above the WCAG 2.2
   AA minimum of 24 × 24." Record departures as Decisions with their reason.
-
-For a greenfield page, Tailwind default breakpoints can appear as adopted policy, but a
-nonexistent configuration file must not appear as their implementation source.
+- **Greenfield:** Tailwind default breakpoints can appear as adopted policy, but a
+  nonexistent configuration file must not appear as their implementation source.
 
 ## Package delta
 
@@ -132,6 +135,4 @@ This page records the storefront's persistent booking bar and image budget.
 
 The relative link above is for `.specs/<package>/specs/NN-mobile-design.md`; adjust it
 for other layouts. Include only scoped differences and their rationale. Shared rules stay
-inherited; a local preference does not silently override a global rule. A package
-confirmed as desktop-only records that as a Decision in its package overview or design
-delta, not in a global page.
+inherited; a local preference does not silently override a global rule.

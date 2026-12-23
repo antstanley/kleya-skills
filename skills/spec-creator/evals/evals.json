@@ -5,7 +5,7 @@
       "id": 1,
       "name": "spec-website-app",
       "prompt": "Spec out the website app at apps/website. Use the editor app's specs at .specs/editor/specs/ as a template — same numbered structure, layered on top of the global specs at .specs/. The website is an 11ty static site with a marketing hero, three value-prop cards, and features/privacy/terms pages. Write the spec to .specs/website/specs/. Make sure cross-links from the per-package spec back to .specs/architecture-principles.md and .specs/development-guidelines.md are correct.",
-      "expected_output": "A new directory .specs/website/specs/ with numbered markdown files (00-overview.md and a sensible set of detail pages for an 11ty marketing site), a canonical-types.schema.json sidecar, and updates to .specs/README.md to index the new spec set. Per-package architecture and development pages open with 'Read first' pointers to the global specs. No 'MVP' framing anywhere in the body. Every file has the Status/Date/Owner header and the closing Assumptions/Decisions/Open questions block.",
+      "expected_output": "A new directory .specs/website/specs/ with numbered markdown files (00-overview.md and a sensible set of detail pages for an 11ty marketing site), a canonical-types.schema.json sidecar, and updates to .specs/README.md to index the new spec set. Any per-package architecture or development page holds only the website's deltas and opens with a 'Read first' pointer to the global spec; without deltas, the overview links the global page instead. No 'MVP' framing anywhere in the body. Every file has the Status/Date/Owner header and the closing Assumptions/Decisions/Open questions block.",
       "files": []
     },
     {
