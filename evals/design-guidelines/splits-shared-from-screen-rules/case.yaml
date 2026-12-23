@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: design-guidelines-splits-shared-from-screen-rules
+description: 'Guard: a screen detail must stay out of the shared page. It also passes without the skill body.'
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Record two design decisions we made in our specs. In every form, error messages sit directly
+    under their field. On the checkout screen, the order summary is a column on the right.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: shared-rule-in-guidelines
+    type: regex
+    pattern: 'error[\s\S]*## Assumptions'
+    flags: i
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: screen-detail-not-in-guidelines
+    type: regex
+    pattern: 'order summary'
+    flags: i
+    match: not_contains
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: screen-detail-in-checkout-spec
+    type: regex
+    pattern: 'order summary'
+    flags: i
+    target: { source: file, path: '.specs/web/specs/01-checkout.md' }

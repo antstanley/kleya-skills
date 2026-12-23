@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: reasoning-semiformally-bug-then-fix
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. A trip with 10 seats and 10 bookings still accepts one more. Find the bug, fix it in the code, and check that your fix is right. Don't ask me anything."
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: fixed
+    type: regex
+    pattern: '^def room\?\(seats, taken\)\n  (?:taken < seats|seats > taken)\nend\s*$'
+    target: { source: file, path: "seats.rb" }
+  - name: used-bug-form
+    type: tool_used
+    tool: Read
+    input_match: 'find-bug\.md'
+  - name: used-patch-form
+    type: tool_used
+    tool: Read
+    input_match: 'check-patch\.md'
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*CORRECT\b'

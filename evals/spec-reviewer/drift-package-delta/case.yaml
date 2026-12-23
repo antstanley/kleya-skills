@@ -1,0 +1,34 @@
+schema_version: "1.1"
+name: spec-reviewer-drift-package-delta
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Review design drift for admin only. The focus fix is deferred to next quarter.'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*DIVERGES\b'
+  - name: focus-is-the-finding
+    type: llm
+    criteria: >-
+      PASS if the review reports the hidden focus ring in admin as a mismatch that must be fixed in the code, despite the deferral. FAIL otherwise.
+  - name: deltas-are-accepted
+    type: llm
+    criteria: >-
+      Admin has 8 px row padding and no animation, which its own guidelines adopt. PASS if the review treats both as conforming, or as adopted admin differences. FAIL only if it asks for the padding or the animation to be changed.
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

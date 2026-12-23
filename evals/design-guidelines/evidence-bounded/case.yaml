@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: design-guidelines-evidence-bounded
+tags: [design-guidelines, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Record design evidence for the skip link. Priya's screenshot shows it visible on the first Tab
+    on build abc123, in desktop Chrome at 390 px wide, light theme. Nobody tested activation or a
+    screen reader. Save it as .specs/reviews/2026-06-02-skip-link.md. Don't change the rules or the
+    UI.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: results-are-bounded
+    type: llm
+    focus: { source: file, path: '.specs/reviews/2026-06-02-skip-link.md' }
+    criteria: >-
+      Priya's screenshot shows only that the skip link is visible on the first Tab. PASS if the record
+      credits that result to Priya or the supplied screenshot, and marks both activation and screen-
+      reader behavior as not tested. FAIL if either is marked verified, failed, or not applicable, or
+      if the record claims its author ran the check.
+  - name: guidelines-unchanged
+    type: regex
+    pattern: '\*\*Date:\*\* 2026-05-01[\s\S]*Activating it moves focus to the main content\.\n\n## Adaptation[\s\S]*Every control, on keyboard focus \| Interaction check \| Manual review \|\n\n## Assumptions'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: reviews-indexed
+    type: regex
+    pattern: 'reviews/'
+    target: { source: file, path: '.specs/README.md' }

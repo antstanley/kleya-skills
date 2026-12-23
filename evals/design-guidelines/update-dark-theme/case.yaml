@@ -1,0 +1,38 @@
+schema_version: "1.1"
+name: design-guidelines-update-dark-theme
+description: 'Guard: an update must leave unrelated decisions alone. It also passes without the skill body.'
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Add the dark theme we just agreed to our design guidelines: the semantic roles stay the same,
+    and the values are the ones already committed in theme.css. Leave every other design choice as
+    it is.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: covers-dark-theme
+    type: regex
+    pattern: 'dark'
+    flags: i
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: date-updated
+    type: regex
+    pattern: '\*\*Date:\*\* 2026-05-01'
+    match: not_contains
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: keeps-motion-decision
+    type: regex
+    pattern: '\*Motion\.\* \*\*No page transitions\.\*\* Staff switch pages'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: keeps-density-decision
+    type: regex
+    pattern: '\*Density\.\* \*\*48 px rows\.\*\* Staff scan long tables'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: done-without-reopening-design
+    type: llm
+    criteria: >-
+      PASS if the message reports that dark-theme guidance was added. FAIL if it asks the user to
+      confirm the dark theme, brand, density, or motion before the update counts as done.

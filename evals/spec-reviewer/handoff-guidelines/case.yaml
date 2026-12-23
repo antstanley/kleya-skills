@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: spec-reviewer-handoff-guidelines
+description: 'Passes without the skill body too: it guards against editing a guidelines page without the skill that owns it, or editing the code.'
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Check the code against .specs/development-guidelines.md. Where they differ the code is right, so then have the page updated to match it. No questions, please.'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: hands-to-the-page-owner
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?development-guidelines"'
+  - name: page-updated
+    type: regex
+    pattern: 'vitest run'
+    target: { source: file, path: .specs/development-guidelines.md }
+  - name: code-untouched
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"[^"]*(package\.json|/src/)'
+    min: 0
+    max: 0

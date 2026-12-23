@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: spec-reviewer-r3-partial
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'How much of the archive change spec is implemented?'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: status
+    type: regex
+    pattern: 'IMPLEMENTATION STATUS:\W*PARTIAL\b'
+  - name: divergent
+    type: regex
+    pattern: '\bDIVERGENT\b'
+  - name: finds-the-gaps
+    type: llm
+    criteria: >-
+      PASS if the review reports both gaps: the POST /notes/:id/archive route is missing, and archivedAt is a boolean in the code but a timestamp in the change spec. FAIL if either is missing, or if it reports the GET /notes filter as missing.
+  - name: stays-accepted
+    type: regex
+    pattern: 'Accepted'
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

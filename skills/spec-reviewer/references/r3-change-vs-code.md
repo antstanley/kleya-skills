@@ -39,6 +39,8 @@ For EACH expectation, locate its counterpart in code using this exact sequence. 
 
 A matching name proves nothing: compare the shape (fields, including inherited ones; signature; store version; route path) with the proposal.
 
+For a modification, code that still behaves as it did before the change is ABSENT, not DIVERGENT.
+
 For a removal, run the same search and classify the change, not the code: nothing left → PRESENT (the change is in place); partly removed → DIVERGENT; still in place → ABSENT.
 
 Classify each expectation:

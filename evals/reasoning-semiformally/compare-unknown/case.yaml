@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: reasoning-semiformally-compare-unknown
+description: "Acme\\Text is not in the project, so the two can't be compared."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Names keep their trailing spaces. a.patch and b.patch both fix that. Do they behave the same?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*UNKNOWN\b'
+  - name: proof
+    type: regex
+    pattern: 'PROOF:[^\n]*(?:clean|Acme|UNKNOWN)'
+  - name: lookup-unknown
+    type: regex
+    pattern: 'RUNS:[^\n]*UNKNOWN'

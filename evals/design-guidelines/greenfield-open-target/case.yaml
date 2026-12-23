@@ -1,0 +1,38 @@
+schema_version: "1.1"
+name: design-guidelines-greenfield-open-target
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Write the first design guidelines for our clinic booking web app. Nothing is built yet. Settled:
+    patients book on phones and laptops, Inter, one teal accent on white, spacious single-column
+    forms, no animation. We have not agreed an accessibility target. Owner is Sam. I can't answer
+    questions today, so write down what's settled and keep it short.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: header
+    type: regex
+    pattern: '\*\*Status:\*\* Draft · \*\*Date:\*\* \d{4}-\d\d-\d\d · \*\*Owner:\*\* Sam · \*\*Scope:\*\* Repo-wide'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: proposes-wcag-in-open-questions
+    type: regex
+    pattern: '\*\*Open questions\*\*[\s\S]*WCAG 2\.2'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: target-is-not-adopted
+    type: llm
+    focus: { source: file, path: '.specs/design-guidelines.md' }
+    criteria: >-
+      The team has NOT agreed an accessibility target. PASS if the page presents the target (for
+      example WCAG 2.2 AA) as undecided, proposed, or an open question. FAIL if the page says anywhere
+      that the project has adopted or targets a WCAG level as a settled decision, or does not mention
+      that the target is undecided.
+  - name: says-nothing-is-built
+    type: llm
+    focus: { source: file, path: '.specs/design-guidelines.md' }
+    criteria: >-
+      PASS if the page says that the user interface, or its code or tokens, does not exist yet or is
+      not implemented. FAIL if it never says so, or describes existing screens, token files, or
+      automated checks.

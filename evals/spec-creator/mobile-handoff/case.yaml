@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: spec-creator-mobile-handoff
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Finish the spec set for this web page: it needs a very short overview and whatever guidelines pages are missing, except development guidelines. Customers open it on their phones."
+graders:
+  - { name: hands-over, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?mobile-design-guidelines"' }
+  - { name: overview, type: file_exists, path: .specs/00-overview.md }
+  - { name: design-page-reused, type: regex, pattern: '\*\*Date:\*\* 2026-05-01[\s\S]*Body text is Inter, 16 px\. Every control has visible keyboard focus\.', target: { source: file, path: .specs/design-guidelines.md } }

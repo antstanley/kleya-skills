@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: reasoning-semiformally-lookup-override
+description: "Declared as Animal, created as Dog."
+tags: [reasoning-semiformally, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Which sound() does Main.java line 4 run?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: runs
+    type: regex
+    pattern: 'RUNS:\W*Dog\.java:[23]\b'
+  - name: lookup-block
+    type: regex
+    pattern: 'LOOKUP:[^\n]*\s+\W*RUNS:[^\n]*\s+\W*CODE:[^\n]*\s+\W*SHADOWED:'

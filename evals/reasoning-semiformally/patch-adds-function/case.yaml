@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: reasoning-semiformally-patch-adds-function
+description: "New code: no old lines, no calls and no users."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. leap.patch adds a leap year check for the calendar screen we build next. Is the code right?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*CORRECT\b'
+  - name: no-calls
+    type: regex
+    pattern: 'NO CALLS'
+  - name: no-users
+    type: regex
+    pattern: 'NO USERS FOUND'

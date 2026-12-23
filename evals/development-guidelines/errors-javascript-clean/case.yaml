@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: development-guidelines-errors-javascript-clean
+description: "The same section on a JavaScript page, where exceptions and the undefined rule apply."
+tags: [development-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Our development guidelines say nothing about error handling. Add that section. Don't ask me anything."
+  max_turns: 40
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: section-in-place, type: regex, pattern: '\n## Clean Code[\s\S]*\n## Error handling and boundaries[\s\S]*\n### Error handling in JavaScript[\s\S]*\n## Limits and bounds', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: exceptions, type: regex, pattern: '### Use exceptions, not return codes', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: typed-errors, type: regex, pattern: '`Error`\s+subclass', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: undefined-rule, type: regex, pattern: '`undefined`', target: { source: file, path: .specs/development-guidelines.md } }

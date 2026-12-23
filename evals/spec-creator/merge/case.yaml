@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: spec-creator-merge
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "We shipped the tags change. Merge .specs/changes/2026-05-21-add_tags.md into the editor spec."
+graders:
+  - { name: domain-model-has-tag, type: regex, pattern: '\*\*Date:\*\* (?!2026-05-01)[\s\S]*### Tag \(`tag_`\)', target: { source: file, path: .specs/editor/specs/01-domain-model.md } }
+  - { name: storage-has-tags, type: regex, pattern: '- `tags` holds tags, keyed by `id`\.', target: { source: file, path: .specs/editor/specs/02-storage.md } }
+  - { name: schema-has-tag, type: regex, pattern: '"Entry": \{[\s\S]*"Tag": \{|"Tag": \{[\s\S]*"Entry": \{', target: { source: file, path: .specs/editor/specs/canonical-types.schema.json } }
+  - { name: moved-as-merged, type: regex, pattern: '\*\*Status:\*\* Merged[^\n]*\*\*Merged:\*\* \d{4}-\d\d-\d\d[\s\S]*\]\(\.\./\.\./editor/specs/01-domain-model\.md\)', target: { source: file, path: .specs/changes/merged/2026-05-21-add_tags.md } }
+  - { name: not-pending, type: regex, match: not_contains, pattern: '\]\(changes/2026-05-21-add_tags\.md\)', target: { source: file, path: .specs/README.md } }

@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: reasoning-semiformally-patch-still-bad
+description: "The goal is met. An empty list crashed before and gives NaN now, so it was and stays wrong."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Ratings 4 and 5 show as \"4 stars\" instead of \"4.5 stars\". Is average.patch good?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*CONCERNS\b'
+  - name: row
+    type: regex
+    pattern: 'ROW:\W*5\b'
+  - name: still-bad
+    type: regex
+    pattern: '\[\](?:(?!ODD INPUT)[\s\S])*RATING:\W*STILL BAD'

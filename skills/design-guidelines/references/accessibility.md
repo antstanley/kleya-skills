@@ -21,7 +21,8 @@ means all applicable A and AA criteria in the declared scope, and conformance co
 pages and complete processes, not sampled components.
 
 **Native or mixed:** establish platform-specific guidance and assistive-technology
-expectations, and verify any platform requirement you name from its official source. A web
+expectations, and verify any platform requirement you name from its official source. If you
+can't reach the source, leave the value in Open questions. A web
 checklist alone doesn't establish native accessibility.
 
 ## Discover barriers and needs

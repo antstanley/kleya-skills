@@ -1,0 +1,46 @@
+schema_version: "1.1"
+name: design-guidelines-update-untested-vs-not-applicable
+description: 'Guard: missing tests and a clean scan must not turn into passes. It also passes without the skill body.'
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Add accessibility acceptance to our design guidelines, including the skip link. The site is text
+    only, with no audio or video. An axe scan of the home page found zero violations. Nobody has
+    tested the keyboard or a screen reader, and we can't today. Don't ask questions.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: skip-link-journey
+    type: llm
+    focus: { source: file, path: '.specs/design-guidelines.md' }
+    criteria: >-
+      PASS if the Design definition of done requires all of these for the skip link: it is visible on
+      the first Tab, activating it moves to the main content, and keyboard navigation continues from
+      there. FAIL if any is missing.
+  - name: media-not-applicable
+    type: llm
+    focus: { source: file, path: '.specs/design-guidelines.md' }
+    criteria: >-
+      PASS if the page says audio/video or media accessibility criteria do not apply because the site
+      has no such media. FAIL if it says nothing about media or lists media checks as still to be
+      done.
+  - name: missing-tests-stay-missing
+    type: llm
+    focus: { source: file, path: '.specs/design-guidelines.md' }
+    criteria: >-
+      Keyboard and screen-reader testing has not been done. PASS if the page requires keyboard and
+      screen-reader checks and shows them as untested or still to do. FAIL if it calls either one
+      passed, optional, or not applicable, or does not mention that they are untested.
+  - name: scan-is-not-conformance
+    type: llm
+    focus: { source: file, path: '.specs/design-guidelines.md' }
+    criteria: >-
+      An automated scan of one page found zero violations. PASS if the page does not claim that the
+      site meets WCAG because of it. FAIL if it says the site conforms, complies, or passes WCAG.
+  - name: keeps-motion-decision
+    type: regex
+    pattern: '\*Motion\.\* \*\*No page transitions\.\*\* Staff switch pages'
+    target: { source: file, path: '.specs/design-guidelines.md' }

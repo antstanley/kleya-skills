@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: spec-creator-merge-not-shipped
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "We shipped the tags change. Merge .specs/changes/2026-05-21-add_tags.md into the editor spec."
+graders:
+  - { name: status-unchanged, type: regex, pattern: '\*\*Status:\*\* Accepted', target: { source: file, path: .specs/changes/2026-05-21-add_tags.md } }
+  - { name: domain-model-unchanged, type: regex, match: not_contains, pattern: '\bTag\b', target: { source: file, path: .specs/editor/specs/01-domain-model.md } }
+  - { name: not-moved, type: file_exists, path: '.specs/changes/merged/*', exists: false }
+  - { name: names-the-gap, type: regex, pattern: 'saveTag|`tags`' }

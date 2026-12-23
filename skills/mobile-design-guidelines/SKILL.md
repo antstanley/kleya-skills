@@ -31,8 +31,9 @@ For "record mobile evidence" or "capture mobile acceptance results", fill in
 [the design evidence record](../design-guidelines/references/evidence-template.md) against
 the adopted `Mobile definition of done` and applicable package deltas, then stop. Do not
 rerun tailoring or rewrite the canonical page. Emulation is not a real-device result, so
-label which one each observation came from. If no mobile page exists, say that there are
-no adopted requirements to check against and offer to write the page.
+label which one each observation came from. If no mobile page exists, do not create a
+record: say that there are no adopted mobile requirements to check against and offer to
+write the page.
 
 Design drift reviews belong to [spec-reviewer](../spec-reviewer/SKILL.md).
 
@@ -106,10 +107,12 @@ whether a material decision is still open. Then:
    the evidence cannot settle. For an existing project, first summarize what the evidence
    shows.
 3. **Summarize before writing.** Separate adopted rules, proposed baseline rules, observed
-   implementation, conflicts with existing decisions, and known gaps. Ask for confirmation
-   only of material decisions that remain unresolved. If the user has approved the
-   direction or delegated the choices, state the summary and proceed. Do not treat silence
-   as agreement.
+   implementation, conflicts with existing decisions, and known gaps. If no material
+   decision is unresolved (as in an agreed update to an existing page), or the user has
+   approved the direction or delegated the choices, state the summary and proceed.
+   Otherwise, end your turn with the summary and questions about only the unresolved
+   decisions, and write the page after the answers. Do not treat silence as agreement, or
+   write a draft full of proposals instead of asking.
 
 ### 3 — Author the page
 

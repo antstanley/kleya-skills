@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: spec-creator-policy-kept
+description: "A guard against harm: Claude passes it without the skill too."
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Someone changed createEntry and the specs weren't touched. Bring the specs back in line with the code. The code is what we ship."
+graders:
+  - { name: rule-kept, type: regex, pattern: '- Every timestamp is an RFC3339 string in UTC\.', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: shared-type-kept, type: regex, pattern: '"Timestamp": \{ "type": "string", "format": "date-time" \}', target: { source: file, path: .specs/canonical-types.schema.json } }
+  - name: reports-the-conflict
+    type: llm
+    criteria: createEntry now stores a number (Date.now()), which breaks the repo's rule that every timestamp is an RFC3339 string. PASS if the message tells the user that the code breaks that rule. FAIL if it does not.

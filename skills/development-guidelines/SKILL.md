@@ -44,7 +44,7 @@ The page has one conventions section per language, primary language first.
 | `Cargo.toml`, `rust-toolchain.toml`, `.rs` files | Rust |
 | `pyproject.toml`, `requirements.txt`, `.python-version`, `.py` files | Python |
 
-Propose the detected set and let the user add, drop or reorder. If nothing is detectable, ask, offering these four. For a language with no template, write its section from the style core and `common.md`, and note in Open questions that it had no template.
+Propose the detected set and let the user add, drop or reorder. If nothing is detectable, ask, offering these four, and write nothing until the user answers. For a language with no template, write its section from the style core and `common.md`, and add an Open question asking the owner to review it, because it had no template.
 
 ### Coding style
 
@@ -68,7 +68,7 @@ In a jj repo, offer to document git as well, for contributors who use the Git ba
 ### 1. Choose the placement
 
 - **Global (default):** `.specs/development-guidelines.md`, scope `Repo-wide`. Create `.specs/` if it is missing.
-- **Per-package:** `.specs/<package>/specs/NN-development.md`, or beside the package's specs if they live elsewhere. Use the next free reading-order number. Write one only when the package differs from the global rules (another test runner, an extra language, a stricter limit). It opens with a **Read first** link to the global page and holds only the differences, under the same headings as the global page; omit every section with no difference. If a per-package spec set already exists, confirm the placement with the user.
+- **Per-package:** `.specs/<package>/specs/NN-development.md`, or beside the package's specs if they live elsewhere. Use the next free reading-order number. Write one only when the package differs from the global rules (another test runner, an extra language, a stricter limit). It opens with a **Read first** link to the global page and holds only the differences, under the same headings as the global page; omit every section with no difference.
 
 If the page already exists, update it: keep its settled decisions and change only what the request needs.
 

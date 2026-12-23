@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: spec-reviewer-r1-consistent
+tags: [spec-reviewer, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Review the archive change spec. Can we accept it?'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*CONSISTENT\b'
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

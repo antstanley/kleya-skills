@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: reasoning-semiformally-lookup-not-virtual
+description: "name() is not virtual, so the declared type decides."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Which name() does the call in main.cpp run?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: runs
+    type: regex
+    pattern: 'RUNS:\W*pets\.h:2\b'
+  - name: lookup-block
+    type: regex
+    pattern: 'LOOKUP:[^\n]*\s+\W*RUNS:[^\n]*\s+\W*CODE:[^\n]*\s+\W*SHADOWED:'

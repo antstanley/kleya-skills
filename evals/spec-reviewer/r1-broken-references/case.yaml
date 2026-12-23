@@ -1,0 +1,37 @@
+schema_version: "1.1"
+name: spec-reviewer-r1-broken-references
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Does the archive RFC still line up with the spec?'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*INCONSISTENT\b'
+  - name: names-the-renamed-page
+    type: regex
+    pattern: '01-storage-and-export\.md'
+  - name: finds-the-missing-heading
+    type: llm
+    criteria: >-
+      PASS if the review reports that the "HTTP endpoints" section or heading that the change spec targets does not exist on the canonical page. FAIL if it does not report that.
+  - name: finds-the-stale-quote
+    type: llm
+    criteria: >-
+      PASS if the review reports that the GET /notes text quoted as current in the change spec ("returns every note") no longer matches the canonical page, which now says that it returns the 50 newest notes. FAIL if it does not report that mismatch.
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

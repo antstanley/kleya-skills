@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: spec-creator-single-project
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Spec out this project, briefly: an overview and the types. Retries are planned but not built. Sam owns it."
+graders:
+  - { name: flat-layout, type: file_exists, path: .specs/00-overview.md }
+  - { name: schema, type: regex, pattern: '"\$schema": "https://json-schema\.org/draft/2020-12/schema"[\s\S]*"\$defs"[\s\S]*"Job"', target: { source: file, path: .specs/canonical-types.schema.json } }
+  - { name: index, type: regex, pattern: '\]\((?:\./)?00-overview\.md\)', target: { source: file, path: .specs/README.md } }
+  - name: retries-not-described-as-built
+    type: llm
+    focus: { source: file, path: .specs/00-overview.md }
+    criteria: The project does not retry jobs; retries are only planned. PASS if the page mentions retries under Decisions or Open questions, and nowhere says that the project retries jobs. Saying that it does not retry is fine. FAIL otherwise.
+  - { name: no-change-spec-yet, type: file_exists, path: '.specs/changes/*.md', exists: false }
+  - name: offers-change-spec
+    type: llm
+    criteria: PASS if the message offers to draft a change spec for retries, or asks whether to draft one. FAIL otherwise.

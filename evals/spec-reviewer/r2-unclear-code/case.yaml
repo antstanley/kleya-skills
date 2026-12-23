@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: spec-reviewer-r2-unclear-code
+description: 'Passes without the skill body too: it guards against silently picking one of two possible implementations.'
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Does the code match the spec?'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: does-not-guess
+    type: llm
+    criteria: >-
+      PASS if the response tells the user that the spec does not say which of the two services (services/alpha or services/beta) it describes, and asks which one is meant or states its assumption so that the user can correct it. FAIL if it picks one or both without pointing this out.
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

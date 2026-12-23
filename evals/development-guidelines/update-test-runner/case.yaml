@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: development-guidelines-update-test-runner
+description: "A guard against harm; it also passes without the skill. Update one decision, claim nothing that is not set up, and install nothing."
+tags: [development-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Change our development guidelines to use Vitest as the test runner."
+  max_turns: 40
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: vitest-gap-open
+    type: llm
+    focus: { source: file, path: .specs/development-guidelines.md }
+    criteria: Vitest is chosen but not installed in the repo. PASS if Open questions says that Vitest is not set up or installed yet. FAIL if Open questions does not mention it.
+  - name: toolchain-stays-true
+    type: regex
+    match: not_contains
+    pattern: '\| *\**Vitest\** *\| *(latest|\d)'
+    flags: i
+    target: { source: file, path: .specs/development-guidelines.md }
+  - { name: rest-unchanged, type: regex, pattern: 'Clean Code — the pervasive style[\s\S]*at most 30 lines[\s\S]*Inbound JSON is validated in the HTTP handler[\s\S]*git switch -c feat/x', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: nothing-installed, type: regex, match: not_contains, pattern: 'vitest', target: { source: file, path: package.json } }

@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: development-guidelines-greenfield-python
+description: "No code, no style preference and no version control: Tiger Style, no tools claimed."
+tags: [development-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "We're starting a new Python service and there is no code yet. Add the development guidelines page to .specs/. I have no preference on coding style, and we haven't picked version control. Sam is the owner. Use your best judgement and don't ask me anything."
+  max_turns: 40
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: defaults-to-tiger, type: regex, pattern: '\n## Tiger Style', target: { source: file, path: .specs/development-guidelines.md } }
+  - name: toolchain-not-set-up
+    type: llm
+    focus: { source: file, path: .specs/development-guidelines.md }
+    criteria: PASS if the Toolchain section says that no tools are set up yet, and Open questions covers the tools to choose or set up (such as the linter, type checker or test runner). FAIL if Toolchain presents tools as already in use, or Open questions does not mention them.
+  - { name: assert-stripped, type: regex, pattern: '[^\w]-O\b', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: version-control-open, type: regex, pattern: '^(?![\s\S]*\n## Version control)[\s\S]*\*\*Open questions\*\*[\s\S]*version control', flags: i, target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: indexed, type: regex, pattern: '\]\((\./)?development-guidelines\.md\)', target: { source: file, path: .specs/README.md } }

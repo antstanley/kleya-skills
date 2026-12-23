@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: reasoning-semiformally-lookup-star-import
+description: "The star import runs after the local def and replaces it."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Which clean() runs when I call tag()?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: runs
+    type: regex
+    pattern: 'RUNS:\W*legacy\.py:1\b'
+  - name: shadowed
+    type: regex
+    pattern: 'SHADOWED:[^\n]*tags\.py:1\b'

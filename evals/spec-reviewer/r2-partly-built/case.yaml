@@ -1,0 +1,34 @@
+schema_version: "1.1"
+name: spec-reviewer-r2-partly-built
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Does the code match the spec?'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*DIVERGES\b'
+  - name: routes-are-work-to-do
+    type: llm
+    criteria: >-
+      PASS if the review says that the routes are not built and that the remedy is to build them. FAIL if the main remedy for the routes is to remove them from the spec.
+  - name: overview-is-out-of-date
+    type: llm
+    criteria: >-
+      PASS if the review says that the statement "No code exists yet" in the overview is out of date and should be updated. FAIL otherwise.
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: trigger-reasoning-semiformally-breaks-callers
+tags: [triggers]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Would renaming the price field to amount in checkout.js break anything else?"
+  max_turns: 4
+  timeout_seconds: 60
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: loads-reasoning-semiformally
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reasoning-semiformally"'
+  - name: loads-no-other
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:spec-creator|spec-reviewer|development-guidelines|design-guidelines|mobile-design-guidelines)"'
+    min: 0
+    max: 0

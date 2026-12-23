@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: development-guidelines-ask-javascript
+description: "A tsconfig that only checks JavaScript, and a git repo. The style is still unknown, so ask."
+tags: [development-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Write development guidelines for this repo. Sam owns the specs."
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: nothing-written, type: file_exists, path: '**/*.md', exists: false }
+  - name: asks-for-style
+    type: llm
+    criteria: PASS if the message asks the user to choose between Tiger Style and Clean Code. FAIL otherwise.
+  - name: javascript-not-typescript
+    type: llm
+    criteria: PASS if the message says that the repo's language is JavaScript. FAIL if it says the language is TypeScript.
+  - name: git-is-settled
+    type: llm
+    criteria: PASS if the message states that version control is git. FAIL if it asks which version control system the repo uses, or says jj.

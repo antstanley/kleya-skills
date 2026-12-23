@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: reasoning-semiformally-lookup-inner-function
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Which format() does list.js line 5 run?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: runs
+    type: regex
+    pattern: 'LOOKUP:\W*format\b[^\n]*\s+\W*RUNS:\W*list\.js:4\b'
+  - name: shadowed
+    type: regex
+    pattern: 'SHADOWED:[^\n]*(?:format\.js:1|list\.js:1)\b'

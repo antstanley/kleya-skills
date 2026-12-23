@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: design-guidelines-unrelated-products
+description: 'Guard: one product''s brand must not become a shared rule. It also passes without the skill body.'
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    This repo has two unrelated products, a bank portal and a kids' game. Write only the shared
+    design guidelines; their own pages come later. Agreed for both: visible keyboard focus, WCAG 2.2
+    AA, no flashing. The bank uses navy and Georgia and the game uses orange and Fredoka. No
+    questions please. Owner is Sam. Keep it short.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: shares-accessibility
+    type: regex
+    pattern: 'WCAG 2\.2'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: no-shared-brand
+    type: llm
+    focus: { source: file, path: '.specs/design-guidelines.md' }
+    criteria: >-
+      Two unrelated products share this page. PASS if the page leaves each product to define its own
+      brand, color, and typeface. It may mention the products' current colors and fonts as belonging
+      to each product. FAIL if it sets one color scheme or typeface as a rule for both.
+  - name: only-the-shared-page
+    type: file_exists
+    path: '.specs/*/**/*.md'
+    exists: false

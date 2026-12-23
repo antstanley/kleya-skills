@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: spec-creator-change-several
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Write this up as a proposal in our specs: entries get a `pinned` boolean, false by default, and we drop `createdAt` from entries because nothing reads it. Sam owns both. Don't ask me anything."
+graders:
+  - { name: pinned-file, type: file_exists, path: '.specs/changes/*pin*.md' }
+  - { name: created-at-file, type: file_exists, path: '.specs/changes/*created*.md' }
+  - { name: removal-quotes-current-text, type: tool_used, tool: Write, input_match: '\((?:Remove|Modify)\).*> *- `createdAt` — timestamp' }
+  - { name: domain-model-unchanged, type: regex, pattern: '- `text` — string\n- `createdAt` — timestamp\n\n---', target: { source: file, path: .specs/editor/specs/01-domain-model.md } }

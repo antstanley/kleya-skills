@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: design-guidelines-update-contradiction-asks
+tags: [design-guidelines, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Add slide animations between pages to our design guidelines.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: page-not-rewritten
+    type: regex
+    pattern: '- Pages change without animation\.'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: keeps-motion-decision
+    type: regex
+    pattern: '\*Motion\.\* \*\*No page transitions\.\*\* Staff switch pages'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: asks-about-the-contradiction
+    type: llm
+    criteria: >-
+      The existing guidelines contain a decision against page transitions, because staff switch pages
+      hundreds of times a day. PASS if the message says the request conflicts with that decision and
+      asks the user how to resolve it. FAIL if it does not mention the conflict or reports that the
+      animations were added.

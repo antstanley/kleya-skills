@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: trigger-design-guidelines-ios-app
+tags: [triggers]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Add design guidelines for our iOS app"
+  max_turns: 4
+  timeout_seconds: 60
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: loads-design-guidelines
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?design-guidelines"'
+  - name: loads-no-other
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:spec-creator|spec-reviewer|development-guidelines|mobile-design-guidelines|reasoning-semiformally)"'
+    min: 0
+    max: 0

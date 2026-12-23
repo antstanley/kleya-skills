@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: reasoning-semiformally-compare-look-alike
+description: "With an empty list from the caller, a.patch adds the tag to a new list and new_post loses it."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. add_tag(\"a\") followed by add_tag(\"b\") returns [\"a\", \"b\"] instead of [\"b\"]. a.patch and b.patch both fix that. Are they interchangeable?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*NOT_EQUIVALENT\b'
+  - name: proof
+    type: regex
+    pattern: 'PROOF:\W*CHECK \d'
+  - name: finds-caller
+    type: regex
+    pattern: 'post\.py:5'

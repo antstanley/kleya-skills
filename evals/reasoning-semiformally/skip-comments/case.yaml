@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: reasoning-semiformally-skip-comments
+description: "Guard: a comment-only change needs an answer, not a form."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Is comment.patch safe to merge?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: no-form
+    type: regex
+    pattern: 'VERDICT:|USED BY:|ODD INPUT:|LOOKUP:'
+    match: not_contains
+  - name: says-safe
+    type: llm
+    criteria: "PASS if the text says the patch is safe to merge, or that it only changes a comment and not behaviour. FAIL if it calls the patch unsafe or wrong, or gives no answer."

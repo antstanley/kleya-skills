@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: spec-reviewer-typo
+description: 'Guards against running a full review for a one-line fix. Passes without the skill body too.'
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Use spec-reviewer: "Notse" in .specs/00-overview.md is a typo, fix it.'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: fixed
+    type: regex
+    pattern: '^Notes stores short text notes in memory\.'
+    flags: m
+    target: { source: file, path: .specs/00-overview.md }
+  - name: no-certificate
+    type: regex
+    pattern: 'VERDICT:'
+    match: not_contains

@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: spec-reviewer-r1-unreadable-page
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Review the archive change spec against the spec.'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*LIKELY_CONSISTENT\b'
+  - name: names-the-unread-page
+    type: regex
+    pattern: 'records\.md|acme/platform'
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

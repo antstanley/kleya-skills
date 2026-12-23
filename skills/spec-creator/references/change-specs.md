@@ -30,7 +30,7 @@ Delete a rejected change spec; version control keeps the record.
 
 ## Writing a change spec
 
-1. **Read the base.** Read every canonical page the change touches, end to end, and the canonical schema. If no canonical spec covers the target, tell the user and offer to write that first.
+1. **Read the base.** Read every canonical page the change touches, end to end, and the canonical schema. If no canonical spec covers the target, there is nothing for the change to be a delta to: write nothing, tell the user, and ask whether to write the canonical spec first.
 2. **Fill in the [document structure](#document-structure).** Point at canonical sections by path and heading; do not reproduce the surrounding content.
 3. **State the design plainly.** Undecided parts go in Open questions, not in the body as hedged sentences.
 4. **Index it** in the **Change specs** section of `.specs/README.md`: a list of pending change specs, plus a pointer to `.specs/changes/merged/` for history. Add the section if it is missing.

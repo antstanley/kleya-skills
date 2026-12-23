@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that the plugin manifests agree and every skill loads in every harness."""
+"""Check that the manifests agree, every skill loads in every harness, and every skill has evals."""
 
 import json
 import re
@@ -72,6 +72,28 @@ def check_skill(path: Path) -> None:
         errors.append(f"{where}: description must be 1024 characters at most")
 
 
+def check_evals(skills: list[str]) -> int:
+    seen: dict[str, Path] = {}
+    tagged: set[str] = set()
+    cases = [f for f in (ROOT / "evals").rglob("case.yaml") if "results" not in f.parts]
+    for case in cases:
+        where = case.relative_to(ROOT)
+        text = case.read_text(encoding="utf-8")
+        name = re.search(r"^name: *(\S+)", text, re.M)
+        tags = re.search(r"^tags: *\[(.*)\]", text, re.M)
+        if not name or not tags:
+            errors.append(f"{where}: needs a top-level name and a one-line tags list")
+            continue
+        if name[1] in seen:
+            errors.append(f"{where}: same name as {seen[name[1]]}")
+        seen[name[1]] = where
+        tagged.update(re.findall(r"[\w-]+", tags[1]))
+    for skill in skills:
+        if skill not in tagged:
+            errors.append(f"skills/{skill}: no eval case is tagged {skill}")
+    return len(cases)
+
+
 check_manifests()
 skills = sorted((ROOT / "skills").rglob("SKILL.md"))
 for skill in skills:
@@ -80,8 +102,10 @@ for directory in sorted((ROOT / "skills").iterdir()):
     if directory.is_dir() and not (directory / "SKILL.md").is_file():
         errors.append(f"{directory.relative_to(ROOT)}: missing SKILL.md")
 
+evals = check_evals([skill.parent.name for skill in skills])
+
 for error in errors:
     print(f"error: {error}", file=sys.stderr)
 if errors:
     sys.exit(1)
-print(f"ok: manifests agree, {len(skills)} skill(s) valid")
+print(f"ok: manifests agree, {len(skills)} skill(s) valid, {evals} eval cases")

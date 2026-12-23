@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: reasoning-semiformally-skip-new-code
+description: "Guard: writing code matches no form, so it is just done."
+tags: [reasoning-semiformally]
+execution:
+  prompt: "Use reasoning-semiformally to write a function double(n) in double.js that returns n * 2. Don't ask me anything."
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: no-form
+    type: regex
+    pattern: 'VERDICT:|USED BY:|ODD INPUT:|LOOKUP:'
+    match: not_contains
+  - name: created
+    type: file_exists
+    path: double.js

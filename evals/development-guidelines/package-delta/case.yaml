@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: development-guidelines-package-delta
+description: "A thin page with only the package's differences."
+tags: [development-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "apps/worker is written in Rust and runs at most 4 jobs at once, unlike the rest of the repo. Add a development page for it next to its other specs in .specs/worker/specs/. Don't ask me anything."
+  max_turns: 40
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: next-number, type: file_exists, path: '.specs/worker/specs/02-development.md' }
+  - { name: read-first, type: regex, pattern: 'Read first[\s\S]{0,200}\]\(\.\./\.\./development-guidelines\.md\)|\]\(\.\./\.\./development-guidelines\.md\)[\s\S]{0,60}first', flags: i, target: { source: file, path: .specs/worker/specs/02-development.md } }
+  - name: only-differences
+    type: llm
+    focus: { source: file, path: .specs/worker/specs/02-development.md }
+    criteria: PASS if the page has Rust conventions and gives the limit of 4 concurrent jobs, and does not restate the repo-wide rules on JavaScript, Conventional Commits, feature branches, small functions or flaky tests. A link to those rules is fine. FAIL if Rust or the limit is missing, or if it restates one of those rules.
+  # The skill does not say which of the two directories the index goes in.
+  - { name: package-index, type: file_exists, path: '.specs/worker/**/README.md' }
+  - { name: global-page-untouched, type: regex, match: not_contains, pattern: 'Rust|worker', target: { source: file, path: .specs/development-guidelines.md } }

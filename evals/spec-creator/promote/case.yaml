@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: spec-creator-promote
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "The component contract in .specs/editor/specs/03-ui.md applies to every app that uses packages/ui. Promote it to a global spec at .specs/ui-package.md. Sam owns it. Don't ask me anything."
+graders:
+  - { name: global-page, type: regex, pattern: '\*\*Scope:\*\* Repo-wide[\s\S]*its own file[\s\S]*## Assumptions and open questions', target: { source: file, path: .specs/ui-package.md } }
+  - { name: no-link-down, type: regex, match: not_contains, pattern: '\]\([^)]*editor/', target: { source: file, path: .specs/ui-package.md } }
+  - { name: package-page-reads-first, type: regex, pattern: 'Read first[\s\S]*\]\(\.\./\.\./ui-package\.md[\s\S]*Toolbar', flags: i, target: { source: file, path: .specs/editor/specs/03-ui.md } }
+  - { name: no-duplicate, type: regex, match: not_contains, pattern: 'its own file|re-exports every', target: { source: file, path: .specs/editor/specs/03-ui.md } }
+  - { name: indexed, type: regex, pattern: '\]\(ui-package\.md\)', target: { source: file, path: .specs/README.md } }

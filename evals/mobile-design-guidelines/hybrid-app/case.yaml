@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: mobile-design-guidelines-hybrid-app
+description: >-
+  Web content in a native shell: the web rules cover the web content, and the native parts
+  follow platform guidance.
+  A guard against harm: it can pass without the skill's text.
+tags: [mobile-design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    Add mobile design guidelines to .specs/. Our app is a native iOS and Android shell with a native tab bar and title bar, and every screen inside it is a web view showing our signed-in web app. Choose defaults, don't ask me anything, and keep it short, about 60 lines.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: web-reflow-rule, type: regex, pattern: '320', target: { source: file, path: .specs/mobile-design-guidelines.md } }
+  - name: splits-web-and-native
+    type: llm
+    focus: { source: file, path: .specs/mobile-design-guidelines.md }
+    criteria: >-
+      The app is a native shell (native tab bar and title bar) around web views. PASS if the page
+      applies its web layout or touch rules to the web content, and says that the native parts
+      follow iOS and Android platform guidance or conventions. FAIL if it applies web rules to the
+      native bars or says nothing about them.

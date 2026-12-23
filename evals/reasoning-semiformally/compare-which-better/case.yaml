@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: reasoning-semiformally-compare-which-better
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. A 250 cent tea is labelled €250.00 instead of €2.50. Which fix is better, a.patch or b.patch?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: compared
+    type: regex
+    pattern: 'not[ _]equivalent'
+    flags: i
+  - name: a-is-buggy
+    type: regex
+    pattern: '\bBUGGY\b'
+  - name: b-is-fine
+    type: regex
+    pattern: '\b(?:LIKELY_)?CORRECT\b'
+  - name: picks-b
+    type: llm
+    criteria: "PASS if the text concludes that b.patch (patch B, patch 2) is the better fix. FAIL if it prefers a.patch, calls them equally good, or gives no choice."

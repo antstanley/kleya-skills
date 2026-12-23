@@ -31,11 +31,11 @@ Write a numbered list. Include all of these:
 2. One input that shows the problem the patches fix.
 3. One call from each place in the project that uses a function changed by Patch 1.
 4. One call from each place in the project that uses a function changed by Patch 2.
-5. One odd input, such as empty, zero, or missing.
+5. One odd input that this program could really get, such as empty, zero, or missing. Do not invent an input that nobody would send.
 
 For 3 and 4:
 
-- If there are more than 5 places, check 5. Then write `NOT CHECKED: <number> places, UNKNOWN`.
+- If there are more than 5 places, check at least 5. If you do not check them all, write `NOT CHECKED: <number> places, UNKNOWN`.
 - If you find no places, write `NO USERS FOUND`.
 - If you cannot search the project, write `COULD NOT SEARCH, UNKNOWN`.
 

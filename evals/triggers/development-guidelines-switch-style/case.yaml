@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: trigger-development-guidelines-switch-style
+tags: [triggers]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Switch our guidelines from Clean Code to Tiger Style"
+  max_turns: 4
+  timeout_seconds: 60
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: loads-development-guidelines
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?development-guidelines"'
+  - name: loads-no-other
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:spec-creator|spec-reviewer|design-guidelines|mobile-design-guidelines|reasoning-semiformally)"'
+    min: 0
+    max: 0

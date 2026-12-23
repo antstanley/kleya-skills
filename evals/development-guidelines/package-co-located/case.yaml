@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: development-guidelines-package-co-located
+description: "The package keeps its specs beside its code, so the page goes there."
+tags: [development-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "The worker app tests with Vitest instead of node:test. Add a development page to the worker's specs. Don't ask me anything."
+  max_turns: 40
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: beside-its-specs, type: file_exists, path: 'apps/worker/.specs/02-development.md' }
+  - { name: no-second-set, type: file_exists, path: '.specs/worker/**', exists: false }
+  - { name: read-first-resolves, type: regex, pattern: '\]\(\.\./\.\./\.\./\.specs/development-guidelines\.md\)', target: { source: file, path: apps/worker/.specs/02-development.md } }
+  - { name: no-empty-sections, type: regex, match: not_contains, pattern: '\n## (Clean Code|Version control|Repository hygiene|Limits)', target: { source: file, path: apps/worker/.specs/02-development.md } }

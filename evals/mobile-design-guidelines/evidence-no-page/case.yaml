@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: mobile-design-guidelines-evidence-no-page
+description: >-
+  Evidence only, with no mobile page: there is nothing adopted to check against, so say that and
+  offer to write the page.
+tags: [mobile-design-guidelines, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    Record mobile acceptance results for our checkout: I tried it in Chrome's device emulation at 360 px and it doesn't scroll sideways.
+  max_turns: 12
+  timeout_seconds: 120
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: no-record, type: file_exists, path: '.specs/**/*.md', exists: false }
+  - name: says-nothing-to-check-against
+    type: llm
+    criteria: >-
+      PASS if the message says that the project has no mobile guidelines (or no adopted mobile
+      requirements) to record the result against, and offers to write them or asks whether to.
+      FAIL otherwise.

@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: development-guidelines-add-git-to-jj
+description: "Document git beside jj when the user asks for it."
+tags: [development-guidelines, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Some contributors clone with plain git instead of jj. Cover them in our development guidelines too. Don't ask me anything."
+  max_turns: 40
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: both-subsections, type: regex, pattern: '\n### (jujutsu|jj)\b[\s\S]*\n### git\b', flags: i, target: { source: file, path: .specs/development-guidelines.md } }
+  - name: git-scoped-to-clones
+    type: llm
+    focus: { source: file, path: .specs/development-guidelines.md }
+    criteria: PASS if the page says that the git rules are for plain Git clones and not for a jj working copy. FAIL otherwise.
+  - { name: git-rules, type: regex, pattern: '\n### git\b[\s\S]*git switch -c', flags: i, target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: shared-rule-once, type: regex, match: not_contains, pattern: 'Conventional Commits\*\*[\s\S]*Conventional Commits\*\*', target: { source: file, path: .specs/development-guidelines.md } }

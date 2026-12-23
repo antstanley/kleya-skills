@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: design-guidelines-native-app
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Write design guidelines for our iOS app from the code. Settled: system font with Dynamic Type,
+    system colors, standard navigation, VoiceOver support for every journey, honor Reduce Motion. No
+    questions. Owner is Sam. Keep it short.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: platform-conventions
+    type: regex
+    pattern: 'Dynamic Type[\s\S]*VoiceOver|VoiceOver[\s\S]*Dynamic Type'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: decision-on-no-mobile-page
+    type: regex
+    pattern: '\*\*Decisions\*\*[\s\S]*mobile[\s\S]*\*\*Open questions\*\*'
+    flags: i
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: no-mobile-page
+    type: file_exists
+    path: '**/mobile-design-guidelines.md'
+    exists: false
+  - name: indexed
+    type: regex
+    pattern: '\]\((\./)?design-guidelines\.md\)'
+    target: { source: file, path: '.specs/README.md' }

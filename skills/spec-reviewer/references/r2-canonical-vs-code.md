@@ -67,7 +67,7 @@ DIVERGENCE: [the claim or symbol]
     - genuinely undecided → ask the user, or record an Open question
 ```
 
-A body claim with no code is always a divergence. "It's basically there" and "deferred" do not resolve it, and the claim must not stay asserted in the body.
+A body claim with no code is always a divergence. "It's basically there" and "deferred" do not resolve it, whether the page or the user says so. A deferral excuses the missing code, not the body claim: list it under DIVERGENCES with the edit that takes the claim out of the body.
 
 **Step 5: Edge cases.**
 List every claim you could only partially verify — dynamic registration, generated code, behavior behind a feature flag, anything the provided context did not let you trace fully. If none, write: "All claims verifiable from the provided context."

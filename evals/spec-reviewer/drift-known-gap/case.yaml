@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: spec-reviewer-drift-known-gap
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Has the UI drifted from our mobile guidelines? The button height is already in the open questions, so we know about that.'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*DIVERGES\b'
+  - name: fix-the-code
+    type: llm
+    criteria: >-
+      PASS if the review reports that buttons are 32 px high where the guidelines require 48 px, and the remedy is to change the styles. FAIL if it accepts the gap because it is already known, or recommends lowering the rule to 32 px.
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

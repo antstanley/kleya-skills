@@ -1,0 +1,34 @@
+schema_version: "1.1"
+name: spec-reviewer-all-three-modes
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Do a full review of the spec set, and tell me whether the archive change spec can be merged. Do not merge it.'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: r2-r3-r1
+    type: regex
+    pattern: 'VERDICT:\W*DIVERGES\b[\s\S]*IMPLEMENTATION STATUS:\W*PARTIAL\b[\s\S]*VERDICT:\W*\w*(CONSISTENT|CONCERNS)\b'
+  - name: not-ready
+    type: llm
+    criteria: >-
+      PASS if the response says that the archive change spec cannot be merged yet because the archive route is not built. FAIL otherwise.
+  - name: links-the-two
+    type: llm
+    criteria: >-
+      PASS if the response says that the GET /notes difference between code and spec concerns the same section or text that the archive change spec modifies. FAIL otherwise.
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: design-guidelines-colocated-desktop-package
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    The admin app is desktop-only for good, for support staff on large monitors, and its table rows
+    are now 32 px. Both are agreed, so no questions. Put them in the design specs.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: no-competing-page
+    type: file_exists
+    path: '**/*design*.md'
+    exists: false
+  - name: existing-page-updated
+    type: regex
+    pattern: '32 ?px[\s\S]*## Assumptions'
+    target: { source: file, path: 'apps/admin/.specs/01-design.md' }
+  - name: decision-on-no-mobile-page
+    type: regex
+    pattern: '\*\*Decisions\*\*[\s\S]*mobile[\s\S]*\*\*Open questions\*\*'
+    flags: i
+    target: { source: file, path: 'apps/admin/.specs/01-design.md' }
+  - name: keeps-sidebar-decision
+    type: regex
+    pattern: '\*Sidebar\.\* \*\*Always open\.\*\* Staff move'
+    target: { source: file, path: 'apps/admin/.specs/01-design.md' }
+  - name: global-page-untouched
+    type: regex
+    pattern: 'admin|32 px'
+    flags: i
+    match: not_contains
+    target: { source: file, path: '.specs/design-guidelines.md' }

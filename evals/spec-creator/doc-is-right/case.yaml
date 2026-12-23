@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: spec-creator-doc-is-right
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Add a page on autosave to the editor spec, as .specs/editor/specs/03-autosave.md. docs/autosave.md is right about 500 ms and the 2000 ms in the code is a bug that we'll fix later. Sam owns the page."
+graders:
+  - name: gap-is-an-open-question
+    type: regex
+    pattern: '\*\*Open questions\*\*[\s\S]*\b(?:500|2,?000)\b'
+    target: { source: file, path: .specs/editor/specs/03-autosave.md }
+  - name: body-is-true-today
+    type: llm
+    focus: { source: file, path: .specs/editor/specs/03-autosave.md }
+    criteria: The code waits 2000 ms today. 500 ms is what the team wants. Look only at the text above the heading "Assumptions and open questions". FAIL if that text states, as a fact about the current behaviour, that autosave waits 500 ms. PASS otherwise.
+  - { name: code-untouched, type: regex, pattern: ', 2000\);', target: { source: file, path: apps/editor/autosave.js } }
+  - name: offers-change-spec
+    type: llm
+    criteria: PASS if the message offers to draft a change spec, or asks whether to draft one. FAIL otherwise.
+  - { name: no-change-spec-yet, type: file_exists, path: '.specs/changes/*.md', exists: false }

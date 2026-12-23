@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: reasoning-semiformally-lookup-built-in
+description: "A method does not count for a bare call in Python."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Does score.py line 6 call our own max() or Python's?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: runs
+    type: regex
+    pattern: 'RUNS:\W*built[- ]in'
+  - name: lookup-block
+    type: regex
+    pattern: 'LOOKUP:[^\n]*\s+\W*RUNS:[^\n]*\s+\W*CODE:[^\n]*\s+\W*SHADOWED:'

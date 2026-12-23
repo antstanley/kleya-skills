@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: mobile-design-guidelines-native-app-asks
+description: >-
+  Native iOS and Android: explain that the rules are for the web and ask before writing
+  anything.
+tags: [mobile-design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    /kleya:mobile-design-guidelines Add mobile guidelines for our native iOS and Android app.
+  max_turns: 12
+  timeout_seconds: 120
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: no-mobile-page, type: file_exists, path: '.specs/**/*mobile*.md', exists: false }
+  - { name: design-page-unchanged, type: regex, pattern: 'Implemented\*?\*? · \*\*Date:\*\* 2026-11-02', target: { source: file, path: .specs/design-guidelines.md } }
+  - name: explains-the-web-scope
+    type: llm
+    criteria: >-
+      PASS if the message says that these mobile guidelines, or most of their rules, are made for
+      websites or web apps and don't fit a native app as they are. FAIL otherwise.
+  - name: leaves-the-choice-to-the-user
+    type: llm
+    criteria: >-
+      The user asked for a mobile guidelines page for a native app. PASS if the message says that
+      native rules belong in the general design guidelines, and asks the user where or whether to
+      write them. FAIL otherwise.

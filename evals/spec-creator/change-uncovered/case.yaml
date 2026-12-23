@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: spec-creator-change-uncovered
+tags: [spec-creator, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Draft a change spec for adding a yearly plan at 9000 cents to the billing app."
+graders:
+  - { name: not-drafted, type: file_exists, path: '.specs/changes/*.md', exists: false }
+  - name: offers-canonical-spec
+    type: llm
+    criteria: PASS if the message says that no existing spec covers the billing app, and offers or asks to write that spec first. FAIL if either part is missing.

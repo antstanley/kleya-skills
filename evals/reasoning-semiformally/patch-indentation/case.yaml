@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: reasoning-semiformally-patch-indentation
+description: "Only spaces change, but in Python they move the return into the loop."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. tidy.patch only changes some spacing. Safe to merge?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*BUGGY\b'

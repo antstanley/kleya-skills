@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: development-guidelines-page-typescript-clean
+description: "Called by spec-creator. The style comes from AGENTS.md, and there is no linter or formatter."
+tags: [development-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "This is Phase 3 of the spec-creator workflow. The placement is .specs/development-guidelines.md, the owner is Sam and the date is 2026-06-01. Write the development guidelines page without asking questions, then hand back for Phase 4."
+  max_turns: 40
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: clean-code-sections
+    type: regex
+    pattern: '## Toolchain[\s\S]*\n## Clean Code[\s\S]*\n## Error handling and boundaries[\s\S]*\n### Error handling in TypeScript[\s\S]*\n## Limits and bounds[\s\S]*\n## Version control[\s\S]*\n## TypeScript conventions'
+    target: { source: file, path: .specs/development-guidelines.md }
+  - { name: no-tiger-style, type: regex, match: not_contains, pattern: 'Assertions in|two (meaningful )?assertions|## Defensive coding', target: { source: file, path: .specs/development-guidelines.md } }
+  - name: missing-tools-are-open
+    type: llm
+    focus: { source: file, path: .specs/development-guidelines.md }
+    criteria: The repo has no linter and no formatter. PASS if Open questions says that a linter and a formatter are not set up or not chosen, and the Toolchain table does not present a named product (such as ESLint, Biome or Prettier) as one the repo has. FAIL otherwise.
+  - { name: covers-undefined, type: regex, pattern: 'undefined', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: index-left-to-phase-4, type: regex, pattern: '^# Specs\s*$', target: { source: file, path: .specs/README.md } }

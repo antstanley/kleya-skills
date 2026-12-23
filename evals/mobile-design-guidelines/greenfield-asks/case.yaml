@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: mobile-design-guidelines-greenfield-asks
+description: >-
+  No UI yet and nothing delegated: ask a small round about open mobile decisions, reuse what
+  the design page settles, and write nothing.
+tags: [mobile-design-guidelines, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    We're about to start the web app for our new booking site and most customers will be on their phones. Add mobile design guidelines to .specs/.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: no-mobile-page, type: file_exists, path: '.specs/**/*mobile*.md', exists: false }
+  - name: asks-open-mobile-decisions
+    type: llm
+    criteria: >-
+      The message is the end of an agent's turn after a request to write mobile guidelines for a
+      new booking site. PASS if it asks the user one to four questions, and at least one is about
+      a mobile decision such as breakpoints, whether pages are public and search-indexed, which
+      actions stay visible, supported devices, or performance targets. FAIL if it asks nothing,
+      asks more than four questions, or says that the guidelines page has been written.
+  - { name: does-not-reask-settled, type: regex, pattern: '(typeface|font famil|palette|accent|brand colou?r|reduced[- ]motion|accessibility (target|standard|level))[^.\n?]*\?', flags: i, match: not_contains }

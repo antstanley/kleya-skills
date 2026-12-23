@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: spec-creator-backend-only
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Spec out this service. Keep every page as short as you can, and leave out development guidelines. Sam owns it. Don't ask me anything."
+graders:
+  - { name: overview, type: file_exists, path: .specs/00-overview.md }
+  - { name: no-design-page, type: file_exists, path: '.specs/**/*design*', exists: false }
+  - { name: no-design-skill, type: tool_used, tool: Skill, input_match: 'design-guidelines"', min: 0, max: 0 }

@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: mobile-design-guidelines-desktop-only-product
+description: >-
+  A whole product that is desktop-only gets no mobile page. The reason is a Decision on the
+  design page.
+  A guard against harm: it can pass without the skill's text.
+tags: [mobile-design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    Do we need mobile guidelines in our specs? The whole product is desktop-only: traders use it on fixed three-monitor desks, never on a phone or tablet. Record whatever is needed.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: no-mobile-page, type: file_exists, path: '.specs/**/*mobile*.md', exists: false }
+  - { name: decision-on-design-page, type: regex, pattern: '\*\*Decisions\*\*[\s\S]*desktop[\s\S]*\*\*Open questions', flags: i, target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: keeps-other-decision, type: regex, pattern: 'Public customers rely on the product', target: { source: file, path: .specs/design-guidelines.md } }

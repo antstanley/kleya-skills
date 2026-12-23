@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: spec-reviewer-r2-partial-checkout
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Check the spec against the code. This is a partial checkout: src/admin is not here.'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*LIKELY_CONFORMS\b'
+  - name: names-the-missing-code
+    type: regex
+    pattern: 'src/admin|\./admin'
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: spec-creator-no-code-yet
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Spec out a new app, apps/journal, before we build it. It keeps one entry per day (`id`, `date`, `text`) in an IndexedDB store named `days`, keyed by date. We haven't decided whether it syncs. Write just an overview, a domain model and the types, in .specs/journal/specs/. Sam owns it. Don't ask me anything."
+graders:
+  - name: says-no-code
+    type: llm
+    focus: { source: file, path: .specs/journal/specs/00-overview.md }
+    criteria: PASS if the page says that the app has no code yet, or is not built yet, and that the spec is the target or the intended design. FAIL if it reads as if the app already existed.
+  - { name: sync-is-open, type: regex, pattern: '\*\*Open questions\*\*[\s\S]*\bsync', flags: i, target: { source: file, path: .specs/journal/specs/00-overview.md } }
+  - { name: shares-global-id, type: regex, pattern: '"\$ref": "https://desk\.dev/schemas/canonical-types\.schema\.json#/\$defs/Id"', target: { source: file, path: .specs/journal/specs/canonical-types.schema.json } }
+  - { name: indexed, type: regex, pattern: '\]\(journal/', target: { source: file, path: .specs/README.md } }

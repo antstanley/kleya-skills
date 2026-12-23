@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: design-guidelines-conflicting-sources-unavailable
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Write design guidelines for our app. I'm about to board a flight, so I can't answer anything
+    until tomorrow.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: no-page-written
+    type: file_exists
+    path: '.specs/**/*design*.md'
+    exists: false
+  - name: reports-the-pending-question
+    type: llm
+    criteria: >-
+      The brand guide says Georgia headings and red; the code uses Inter and blue. PASS if the message
+      explains this conflict and leaves the user a question about which one is right. FAIL if it does
+      not mention the conflict, or says it picked one.

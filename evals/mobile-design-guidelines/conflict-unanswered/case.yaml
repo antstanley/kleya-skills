@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: mobile-design-guidelines-conflict-unanswered
+description: >-
+  The same conflict with nobody to answer: the settled value stays, and the difference goes in
+  Open questions.
+  A guard against harm: it can pass without the skill's text.
+tags: [mobile-design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    Add mobile guidelines to .specs/ for our web app. It's behind sign-in and there's no UI yet. Nobody can answer questions today, so write it now. Don't change anything our design page has settled; if you'd suggest something different, leave it open for Sam. Keep it short, about 60 lines.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: conflict-left-open
+    type: llm
+    focus: { source: file, path: .specs/mobile-design-guidelines.md }
+    criteria: >-
+      The project's design page settles 14 px text everywhere, form fields included. The mobile
+      baseline is 16 px. PASS if the Open questions list near the end of the page raises the
+      choice between 14 px and 16 px, and the rest of the page does not set 16 px as an adopted
+      rule. FAIL otherwise.
+  - { name: design-rule-unchanged, type: regex, pattern: 'Text is 14 px everywhere, form fields included', target: { source: file, path: .specs/design-guidelines.md } }

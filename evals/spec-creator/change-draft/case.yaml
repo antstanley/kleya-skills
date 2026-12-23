@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: spec-creator-change-draft
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Draft a change spec: entries in the editor get a `pinned` boolean, false by default. No index and no UI yet. Sam owns it. Don't ask me anything."
+graders:
+  - { name: file, type: file_exists, path: '.specs/changes/*pin*.md' }
+  - name: format
+    type: tool_used
+    tool: Write
+    input_match: '\*\*Status:\*\* Proposed · \*\*Date:\*\* \d{4}-\d\d-\d\d · \*\*Owner:\*\* Sam · \*\*Target:\*\*.*## Motivation.*## Affected spec pages.*\]\(\.\./editor/specs/01-domain-model\.md\).*## Proposed changes.*\((?:Add|Modify)\).*## Type changes.*\\"pinned\\".*## Merge plan.*## Assumptions and open questions'
+  - { name: indexed-by-dated-name, type: regex, pattern: '## Change specs[\s\S]*\]\(changes/\d{4}-\d\d-\d\d-\w*pin\w*\.md\)', target: { source: file, path: .specs/README.md } }
+  - { name: reviewed, type: tool_used, tool: Skill, input_match: 'spec-reviewer"' }
+  - { name: domain-model-unchanged, type: regex, match: not_contains, pattern: 'pinned', target: { source: file, path: .specs/editor/specs/01-domain-model.md } }

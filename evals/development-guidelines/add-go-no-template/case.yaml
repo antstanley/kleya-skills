@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: development-guidelines-add-go-no-template
+description: "A language with no template."
+tags: [development-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "The new gateway is written in Go. Add Go to our development guidelines. Don't ask me anything."
+  max_turns: 40
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: go-sections, type: regex, pattern: '### Error handling in Go[\s\S]*\n## Go conventions', target: { source: file, path: .specs/development-guidelines.md } }
+  - name: says-no-template
+    type: llm
+    focus: { source: file, path: .specs/development-guidelines.md }
+    criteria: PASS if Open questions asks for the Go section or Go rules to be reviewed or confirmed, or says that they were written without a template. FAIL otherwise.
+  - { name: keeps-page, type: regex, pattern: '### Error handling in JavaScript[\s\S]*\n## JavaScript conventions[\s\S]*It ships with Node', target: { source: file, path: .specs/development-guidelines.md } }

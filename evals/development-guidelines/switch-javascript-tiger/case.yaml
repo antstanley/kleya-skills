@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: development-guidelines-switch-javascript-tiger
+description: "Change the style of an existing page and keep its other settled decisions."
+tags: [development-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Switch our development guidelines from Clean Code to Tiger Style. Don't ask me anything."
+  max_turns: 40
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: tiger-sections, type: regex, pattern: '\n## Tiger Style[\s\S]*\n## Defensive coding[\s\S]*\n### Assertions in JavaScript', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: clean-code-gone, type: regex, match: not_contains, pattern: '\n## Clean Code|\n## Error handling and boundaries|adopts \**Clean Code|No duplication \(DRY\)', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: javascript-overlay, type: regex, pattern: 'Object\.freeze', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: keeps-decision, type: regex, pattern: 'It ships with Node, so there is no dependency to keep up to date', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: function-limit-kept, type: regex, pattern: '^(?=(?:(?!\*\*Decisions\*\*)[\s\S])*\b30[ -]lines?\b)(?!(?:(?!\*\*Decisions\*\*)[\s\S])*70 lines)', target: { source: file, path: .specs/development-guidelines.md } }

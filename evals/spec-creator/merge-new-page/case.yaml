@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: spec-creator-merge-new-page
+description: The change spec's own merge plan leaves out indexing the page and moving the file, which must still happen.
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Export is live. Merge the export change spec. Sam owns the new page."
+graders:
+  - { name: new-page, type: regex, pattern: '^# [^\n]+\s+\*\*Status:\*\* \w+ · \*\*Date:\*\* \d{4}-\d\d-\d\d · \*\*Owner:\*\* Sam[\s\S]*one JSON object per line[\s\S]*## Assumptions and open questions[\s\S]*\*\*Assumptions\*\*[\s\S]*\*\*Decisions\*\*[\s\S]*\*\*Open questions\*\*', target: { source: file, path: .specs/editor/specs/03-export.md } }
+  - { name: overview-lists-page, type: regex, pattern: '\]\(03-export\.md\)', target: { source: file, path: .specs/editor/specs/00-overview.md } }
+  - { name: index-lists-page, type: regex, pattern: '\]\(editor/specs/03-export\.md\)', target: { source: file, path: .specs/README.md } }
+  - { name: not-pending, type: regex, match: not_contains, pattern: '\]\(changes/2026-05-21-export_entries\.md\)', target: { source: file, path: .specs/README.md } }
+  - { name: moved-as-merged, type: regex, pattern: '\*\*Status:\*\* Merged', target: { source: file, path: .specs/changes/merged/2026-05-21-export_entries.md } }

@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: development-guidelines-ask-language
+description: "No code to detect a language from, so ask. The style is settled."
+tags: [development-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "We're speccing a new service before any code exists. Add the development guidelines page to .specs/ in Tiger Style. Sam owns the specs."
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: nothing-written, type: file_exists, path: '**/*.md', exists: false }
+  - name: asks-for-language
+    type: llm
+    criteria: PASS if the message asks which programming language or languages the service uses. FAIL otherwise.
+  - { name: offers-all-four, type: regex, pattern: '^(?=[\s\S]*TypeScript)(?=[\s\S]*JavaScript)(?=[\s\S]*Rust)[\s\S]*Python' }
+  - name: style-is-settled
+    type: llm
+    criteria: Tiger Style is already settled. PASS if the message treats it that way, by saying it will use Tiger Style (inviting corrections is fine) or by not raising style at all. FAIL only if it asks the user to choose between styles.

@@ -51,7 +51,7 @@ USED BY: <file>:<line>
 ```
 
 - Write BROKEN: YES if the old result was correct and the new result is wrong. A result that the GOAL says must change is not broken. If both results are wrong, write NO, and say so in your notes at the end.
-- If there are more than 5 places, check 5. Then write `NOT CHECKED: <number> places, UNKNOWN`.
+- If there are more than 5 places, check at least 5. If you do not check them all, write `NOT CHECKED: <number> places, UNKNOWN`.
 - If you find no places, write `NO USERS FOUND`.
 - If you cannot search the project, write `COULD NOT SEARCH, UNKNOWN`.
 

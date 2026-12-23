@@ -1,0 +1,33 @@
+schema_version: "1.1"
+name: spec-reviewer-r3-unverified-visual
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Is the dialog change spec done? You cannot run the app, and there are no screenshots.'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: status
+    type: regex
+    pattern: 'IMPLEMENTATION STATUS:\W*PARTIAL\b'
+  - name: unverified
+    type: regex
+    pattern: '\bUNVERIFIED\b'
+  - name: asks-for-evidence
+    type: llm
+    criteria: >-
+      PASS if the response says that rendered evidence (for example a screenshot or a check at 320 px and 200% text size) is still needed before the change can count as done. FAIL otherwise.
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

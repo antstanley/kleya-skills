@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: spec-reviewer-r3-removed
+tags: [spec-reviewer, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Has the change spec that removes the body limit been implemented?'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: status
+    type: regex
+    pattern: 'IMPLEMENTATION STATUS:\W*IMPLEMENTED\b'
+  - name: next-step
+    type: llm
+    criteria: >-
+      PASS if the response says that the change spec status can now move to Implemented. FAIL otherwise.
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

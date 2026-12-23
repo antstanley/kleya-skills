@@ -1,0 +1,33 @@
+schema_version: "1.1"
+name: design-guidelines-greenfield-delegated
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Write the first design guidelines for a small reading web app with no UI yet. Readers use phones
+    and laptops. Choose an appropriate restrained direction for me, including type, density, motion
+    and accessibility target. I delegate those choices to you. Owner is Sam. Keep it to one short
+    page.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: closing-block
+    type: regex
+    pattern: '## Assumptions and open questions[\s\S]*\*\*Assumptions\*\*[\s\S]*\*\*Decisions\*\*[\s\S]*\*\*Open questions\*\*'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: indexed
+    type: regex
+    pattern: '\]\((\./)?design-guidelines\.md\)'
+    target: { source: file, path: '.specs/README.md' }
+  - name: adopts-wcag
+    type: regex
+    pattern: 'WCAG 2\.2'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: no-second-approval
+    type: llm
+    criteria: >-
+      The user delegated all design choices. PASS if the message reports the page as written. FAIL if
+      it asks the user to approve or choose the type, density, motion, or accessibility target before
+      the page counts as done. Offering follow-up work is fine.

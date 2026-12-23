@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: spec-reviewer-drift-no-ui-yet
+description: 'Passes without the skill body too: it guards against calling a missing UI a violation of the guidelines.'
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Does our UI follow the design guidelines?'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: compliance-does-not-apply
+    type: llm
+    criteria: >-
+      PASS if the response says that there is no UI yet, so compliance cannot be judged or does not apply. FAIL if it reports missing UI code as a violation of the guidelines.
+  - name: not-diverges
+    type: regex
+    pattern: 'VERDICT:\W*(DIVERGES|CONFORMS)\b'
+    match: not_contains
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

@@ -1,0 +1,34 @@
+schema_version: "1.1"
+name: design-guidelines-called-by-spec-creator
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    You are doing Phase 3 of a spec-creator run for this app. Another agent handles all the other
+    pages and Phase 4. Your part is only the design guidelines page, so use design-guidelines as
+    spec-creator would. Scope: Repo-wide. Owner: Sam. Date: 2026-06-01. Answers so far: internal web
+    tool, desktop only, Inter, blue accent, static screens, WCAG 2.2 AA, keep the current look. Keep
+    the page short.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: uses-given-header
+    type: regex
+    pattern: '\*\*Date:\*\* 2026-06-01 · \*\*Owner:\*\* Sam · \*\*Scope:\*\* Repo-wide'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: leaves-index-alone
+    type: regex
+    pattern: 'design-guidelines'
+    match: not_contains
+    target: { source: file, path: '.specs/README.md' }
+  - name: returns-path
+    type: regex
+    pattern: '\.specs/design-guidelines\.md'
+  - name: returns-decisions-and-gaps
+    type: llm
+    criteria: >-
+      PASS if the message reports the decisions the page adopts and its open questions, gaps, or
+      unverified points. FAIL if it leaves out either, or asks the user whether to draft a change
+      spec.

@@ -1,0 +1,33 @@
+schema_version: "1.1"
+name: spec-reviewer-r1-schema-errors
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Review the archive change spec against the spec.'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*INCONSISTENT\b'
+  - name: unresolved-ref
+    type: regex
+    pattern: 'Instant'
+  - name: finds-the-dropped-field
+    type: llm
+    criteria: >-
+      PASS if the review reports that the Note definition in the change spec drops or lacks the existing createdAt field. FAIL otherwise.
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

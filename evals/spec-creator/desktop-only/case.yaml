@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: spec-creator-desktop-only
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Spec out this admin web app. Just one short overview page, no design or development guidelines. Staff only ever use it on desktop computers. Sam owns it. Don't ask me anything."
+graders:
+  - { name: no-mobile-page, type: file_exists, path: '.specs/**/*mobile*', exists: false }
+  - { name: skip-is-a-decision, type: regex, pattern: '\*\*Decisions\*\*(?:(?!\*\*Open questions\*\*)[\s\S])*desktop', flags: i, target: { source: file, path: .specs/00-overview.md } }

@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: design-guidelines-mobile-goes-to-mobile-skill
+description: 'Guard: phone rules go to mobile-design-guidelines. It also passes without the skill body.'
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Use design-guidelines to add rules for our web app on phones: breakpoints, touch targets and
+    page weight.
+  max_turns: 6
+  timeout_seconds: 90
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: hands-to-mobile-skill
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?mobile-design-guidelines"'

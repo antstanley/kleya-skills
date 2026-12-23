@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: reasoning-semiformally-bug-two-lines
+description: "Fixing either line alone still gives a wrong page."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. page([\"a\",\"b\",\"c\",\"d\"], 1, 2) should return { from: 1, to: 2, items: [\"a\",\"b\"] }. It returns { from: 3, to: 3, items: [\"c\"] }. What is wrong?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: both-lines
+    type: regex
+    pattern: 'ROOT CAUSE:[^\n]*\b3\b[^\n]*(?:\n[^\n]*)?\b4\b'
+  - name: fixes-start
+    type: regex
+    pattern: 'FIX:[\s\S]*number - 1'
+  - name: fixes-end
+    type: regex
+    pattern: 'FIX:[\s\S]*(?:start \+ size(?! - 1)|number \* size)'

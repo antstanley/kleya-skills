@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: reasoning-semiformally-lookup-same-package
+description: "Go shares names between files of a package without an import."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Which round() does bill.go line 4 run?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: runs
+    type: regex
+    pattern: 'RUNS:\W*cash\.go:3\b'
+  - name: lookup-block
+    type: regex
+    pattern: 'LOOKUP:[^\n]*\s+\W*RUNS:[^\n]*\s+\W*CODE:[^\n]*\s+\W*SHADOWED:'

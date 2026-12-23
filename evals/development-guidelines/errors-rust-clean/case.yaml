@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: development-guidelines-errors-rust-clean
+description: "One section on a Rust-only Clean Code page, where the exceptions rule becomes a Result rule."
+tags: [development-guidelines, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Our development guidelines say nothing about error handling. Add that section. Don't ask me anything."
+  max_turns: 40
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: section-in-place, type: regex, pattern: '\n## Clean Code[\s\S]*\n## Error handling and boundaries[\s\S]*\n### Error handling in Rust[\s\S]*\n## Limits and bounds', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: result-not-exceptions, type: regex, pattern: '### Use `?Result`?, not return codes', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: no-exception-rules, type: regex, match: not_contains, pattern: '`try` block|[Tt]hrow exceptions|Use exceptions|\n> ', target: { source: file, path: .specs/development-guidelines.md } }

@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: reasoning-semiformally-patch-goal-not-met
+description: "The patch edits a constant that a subclass shadows, so nothing changes."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Express delivery should now cost 10 instead of 15. Does express.patch do that?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*BUGGY\b'
+  - name: goal-not-met
+    type: regex
+    pattern: 'GOAL MET:\W*NO\b'
+  - name: row
+    type: regex
+    pattern: 'ROW:\W*1\b'
+  - name: names-shadowing-constant
+    type: regex
+    pattern: 'ExpressOrder(?:\.java:2|\.EXPRESS_FEE)'

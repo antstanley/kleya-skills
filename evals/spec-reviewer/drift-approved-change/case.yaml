@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: spec-reviewer-drift-approved-change
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Review design drift in our typography.'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*DIVERGES\b'
+  - name: update-the-guidelines
+    type: llm
+    criteria: >-
+      PASS if the review cites the accepted decision to move to Roboto and proposes updating the design guidelines to match it. FAIL if it proposes changing the code back to Inter.
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

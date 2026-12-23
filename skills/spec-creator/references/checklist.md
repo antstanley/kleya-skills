@@ -51,7 +51,7 @@ The skill that writes a guidelines page checks its content. Here, check only tha
 
 ## Cross-links
 
-- [ ] Every internal link resolves from the file that contains it. From `.specs/<package>/specs/`, a global page is `../../<name>.md`; from a co-located `apps/<package>/.specs/`, it is `../../../.specs/<name>.md`.
+- [ ] Every internal link resolves from the file that contains it.
 - [ ] **`.specs/README.md` lists every spec file you wrote or moved.** Go through the diff path by path; this is the most common miss.
 - [ ] A per-package set has a `README.md` that opens with a pointer to the global specs and lists the set.
 - [ ] Content promoted to a new global spec is gone from the per-package page, whose Read first link points to the new spec.

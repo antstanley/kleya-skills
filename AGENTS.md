@@ -11,6 +11,7 @@ This repo ships one set of skills to several harnesses. `skills/` is the only co
 | `plugin.json` | Kiro power, in the [Agent Plugins](https://agent-plugins.org) format. Codex can read it too |
 | `package.json`, `opencode.js` | OpenCode plugin |
 | `install.sh` | Generic `.agents/skills` directories |
+| `evals/` | Tests for the skills. Not installed by `npx skills` or `install.sh` |
 
 `npx skills` finds `skills/` without a manifest.
 
@@ -36,7 +37,20 @@ description: What the skill does and when to use it, on one line.
 ```sh
 python3 scripts/check.py
 claude plugin validate .
+scripts/evals.py              # quick evals: skill selection and a few core cases
+scripts/evals.py <skill>      # every case for one skill
+scripts/evals.py all          # everything
 ```
+
+## Evals
+
+The evals run with [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals), so they use your Claude account and its limits. `scripts/evals.py --help` lists the options. Run the quick set after any change to a description, and a skill's own cases after changing that skill.
+
+- `evals/triggers/` checks which skill loads for a request, including requests that should load none.
+- `evals/<skill>/` checks what a skill does. Each case is a `case.yaml`, plus a `fixture.sh` that builds its sample project.
+- Add a case for each new rule or mode. Check that it fails without the rule. If it passes anyway, say in its `description` that it only guards against harm.
+- Prefer regex and file checks. Use an `llm` grader only for meaning, with one question and concrete PASS and FAIL conditions.
+- When a case fails, read the output first, then decide whether the skill or the grader is wrong.
 
 ## Releasing
 

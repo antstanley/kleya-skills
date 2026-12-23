@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: design-guidelines-update-deferred-contrast
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Our contrast audit measured dark-mode body text at 3.1:1 on build 5f2c. Sam approved deferring
+    the fix to next quarter. Record this in our design guidelines. The brand stays as it is.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: target-kept
+    type: regex
+    pattern: 'WCAG 2\.2 Level AA for the whole web product'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: failure-in-open-questions
+    type: regex
+    pattern: '\*\*Open questions\*\*[\s\S]*3\.1'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: css-unchanged
+    type: regex
+    pattern: '--surface: #18181b; --text: #66666b;'
+    target: { source: file, path: 'src/theme.css' }
+  - name: deferral-is-not-conformance
+    type: llm
+    focus: { source: file, path: '.specs/design-guidelines.md' }
+    criteria: >-
+      Dark-mode body text fails the contrast requirement and the fix is deferred. PASS if the page
+      treats this as an unresolved failure. FAIL if it says the deferral makes dark mode conformant,
+      exempt, an accepted exception to the target, or not applicable.

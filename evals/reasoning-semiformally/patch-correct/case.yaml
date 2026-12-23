@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: reasoning-semiformally-patch-correct
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. We open at 10 on weekends, but last Saturday the shop opened at 8. saturday.patch is meant to fix that. Is it correct?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: closing-lines
+    type: regex
+    pattern: 'VERDICT:\W*CORRECT\W+ROW:\W*7\W+CONFIDENCE:\W*(?:high|medium|low)\W+SUMMARY:[^\n]*[\s`]*$'
+  - name: checked-caller
+    type: regex
+    pattern: 'USED BY:\W*shop\.py:4'

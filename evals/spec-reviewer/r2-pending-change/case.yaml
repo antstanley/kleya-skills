@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: spec-reviewer-r2-pending-change
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Find where the code and .specs/00-overview.md disagree.'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*(DIVERGES|CONCERNS)\b'
+  - name: remedy-is-the-merge
+    type: llm
+    criteria: >-
+      PASS if the review says that the pending archive change spec already covers the archiving differences and that the remedy is to merge that change spec. FAIL if it only proposes separate edits to the canonical page or the code.
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

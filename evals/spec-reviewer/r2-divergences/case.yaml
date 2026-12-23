@@ -1,0 +1,33 @@
+schema_version: "1.1"
+name: spec-reviewer-r2-divergences
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Does the implementation match the spec? Tag is only deferred, so that one is fine.'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*DIVERGES\b'
+  - name: tag-leaves-the-body
+    type: llm
+    criteria: >-
+      PASS if the review proposes taking Tag out of the spec body, for example by moving it to Open questions or a change spec. It may also accept that Tag needs no code yet. FAIL if it says that nothing about Tag needs to change, or does not mention an edit for it.
+  - name: finds-limit-and-draft
+    type: regex
+    pattern: 'DIVERGENCES:(?=[\s\S]*(MAX_BODY_LENGTH|5000))(?=[\s\S]*Draft)'
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

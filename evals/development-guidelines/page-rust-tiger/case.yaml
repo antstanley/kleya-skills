@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: development-guidelines-page-rust-tiger
+description: "A whole Rust page in a jj repo that has its own size limits and no CI or hooks."
+tags: [development-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Write development guidelines for this repo in Tiger Style. Sam is the owner. We only use jj, so leave git out. Go ahead without asking me anything."
+  max_turns: 40
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: sections-in-order
+    type: regex
+    pattern: '## Toolchain[\s\S]*\n## Tiger Style[\s\S]*\n## Defensive coding[\s\S]*\n### Assertions in Rust[\s\S]*\n## Limits and bounds[\s\S]*\n## Version control[\s\S]*\n## Rust conventions[\s\S]*\n## Repository hygiene[\s\S]*\n## Guidelines for AI agents[\s\S]*\n## Definition of done[\s\S]*\n## Assumptions and open questions'
+    target: { source: file, path: .specs/development-guidelines.md }
+  # The defaults may appear after Decisions, to explain the difference.
+  - { name: repo-size-limits-win, type: regex, pattern: '^(?=(?:(?!\*\*Decisions\*\*)[\s\S])*\b50[ -]lines?\b)(?=(?:(?!\*\*Decisions\*\*)[\s\S])*\b120\b)(?!(?:(?!\*\*Decisions\*\*)[\s\S])*(?:70 lines|100 columns))', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: limit-value-left-out, type: regex, match: not_contains, pattern: '5[_,]?000[_,]?000|5 ?MB', target: { source: file, path: .specs/development-guidelines.md } }
+  - name: no-invented-gate
+    type: llm
+    focus: { source: file, path: .specs/development-guidelines.md }
+    criteria: The repo has no CI and no Git hooks. PASS if the page lists missing CI as an open question and never states, as a fact about this repo, that a CI job or a pre-push hook runs checks. FAIL if a section before Open questions says that CI or a hook already runs something, or if Open questions does not mention CI.
+  - { name: linked-from-overview, type: regex, pattern: '\]\((\./)?development-guidelines\.md\)', target: { source: file, path: .specs/00-overview.md } }

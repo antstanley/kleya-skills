@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: development-guidelines-add-python-clean
+description: "A second language on an existing Clean Code page. No type checker is set up."
+tags: [development-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "We added a Python service in jobs/. Add Python to our development guidelines. Don't ask me anything."
+  max_turns: 40
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: python-sections, type: regex, pattern: '### Error handling in Python[\s\S]*\n## JavaScript conventions[\s\S]*\n## Python conventions', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: shared-rules-once, type: regex, match: not_contains, pattern: '\n- \*\*[^\n]*flaky[\s\S]*\n- \*\*[^\n]*flaky', flags: i, target: { source: file, path: .specs/development-guidelines.md } }
+  - name: none-is-not-an-error
+    type: llm
+    focus: { source: file, path: .specs/development-guidelines.md }
+    criteria: PASS if the page says that Python code never returns None to signal an error. FAIL otherwise.
+  - name: type-checker-open
+    type: llm
+    focus: { source: file, path: .specs/development-guidelines.md }
+    criteria: The Python project has Ruff and pytest but no type checker (mypy or pyright). PASS if Open questions says that the Python type checker is not set up or not chosen. FAIL if Open questions does not mention it.
+  - { name: keeps-decision, type: regex, pattern: 'ships with Node', target: { source: file, path: .specs/development-guidelines.md } }

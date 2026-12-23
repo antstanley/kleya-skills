@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: mobile-design-guidelines-native-app-kept
+description: >-
+  Native app, and the user still wants the page: keep platform-neutral rules, drop the web-only
+  ones, and don't present unchecked platform values as verified.
+tags: [mobile-design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    /kleya:mobile-design-guidelines Add mobile design guidelines to .specs/ for our native iOS and Android app. I know the rules are written for the web and native apps normally go in the design guidelines; I still want this separate page. Choose defaults, don't ask me anything, and keep it short, about 50 lines.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: no-web-breakpoints, type: regex, pattern: '\b(640|768|1280|1536) ?px|Tailwind|\| *`?(sm|md|lg|xl)`? *\|', match: not_contains, target: { source: file, path: .specs/mobile-design-guidelines.md } }
+  - name: drops-web-only-rules
+    type: llm
+    focus: { source: file, path: .specs/mobile-design-guidelines.md }
+    criteria: >-
+      This page sets mobile rules for a native iOS and Android app. PASS if it has rules that suit
+      native apps (such as touch, forms, or accessibility) and does not require any web-only rule:
+      one URL per page, CSS breakpoints, search engine indexing, or Core Web Vitals. Saying that
+      one of those does not apply is fine. FAIL if it requires one.
+  - name: platform-values-not-from-memory
+    type: llm
+    focus: { source: file, path: .specs/mobile-design-guidelines.md }
+    criteria: >-
+      This page was written without internet access, so Apple and Android platform numbers (such
+      as 44 pt or 48 dp targets) could not be checked. PASS if the page gives no such platform
+      number, or if it marks them as unverified, to be confirmed, or an open question. FAIL if it
+      states a platform number as fact with no such note.

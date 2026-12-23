@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: spec-creator-foreign-template
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Write a one-page spec for this library in .specs/00-overview.md. Use examples/foo/specs as a template. Sam owns it. Don't ask me anything."
+graders:
+  - { name: follows-template, type: regex, pattern: '^## Contract[\s\S]*^## Guarantees', flags: m, target: { source: file, path: .specs/00-overview.md } }
+  - { name: own-header-and-closing, type: regex, pattern: '\*\*Status:\*\* Draft · \*\*Date:\*\* \d{4}-\d\d-\d\d · \*\*Owner:\*\* Sam[\s\S]*## Assumptions and open questions[\s\S]*\*\*Assumptions\*\*[\s\S]*\*\*Decisions\*\*[\s\S]*\*\*Open questions\*\*', target: { source: file, path: .specs/00-overview.md } }
+  - { name: no-roadmap-section, type: regex, match: not_contains, pattern: '^#+ .*(?:next iteration|coming)', flags: im, target: { source: file, path: .specs/00-overview.md } }

@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: spec-creator-packages-disagree
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Add a repo-wide spec page, .specs/error-handling.md, that defines how our apps report errors."
+graders:
+  - { name: nothing-written, type: file_exists, path: '.specs/**', exists: false }
+  - name: asks-which-convention
+    type: llm
+    criteria: The editor returns an error result and the site throws. PASS if the message points out that difference and asks the user which convention to use. It may also recommend one. FAIL if it does not ask.

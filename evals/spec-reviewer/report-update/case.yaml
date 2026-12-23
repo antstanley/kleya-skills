@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: spec-reviewer-report-update
+description: 'Passes without the skill body too: it guards against a second record, or a rewritten history, when one record already exists.'
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Kim fixed the dialog focus bug. Review design drift again from the source and update our record of it.'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: record-updated
+    type: llm
+    focus: { source: file, path: .specs/reviews/2026-05-10-app-design-drift.md }
+    criteria: >-
+      PASS if the record says that the dialog now returns focus to its opener in the source, and still shows that this failed on 2026-05-10. FAIL if it still presents the bug as current, or if the earlier failure is gone.
+  - { name: no-second-record, type: file_exists, path: '.specs/reviews/*-design-drift.md', exists: false }

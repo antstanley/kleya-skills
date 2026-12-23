@@ -81,7 +81,7 @@ The three parts of the closing block:
 
 ## When the spec contradicts the code
 
-If the code does X but an existing doc says Y, ask the user which is canonical. Do not invent a third version that matches neither.
+If the code does X but an existing doc says Y, ask the user which is canonical before writing the page. If they told you not to ask, describe X and record the conflict as an Open question. Do not invent a third version that matches neither.
 
 - **X is right.** Describe X. Add a Decision recording why, or an Open question if the reason is unknown.
 - **Y is right.** The code has to change. Keep Y out of the body as a claim about today's code: record the gap as an Open question, and offer a change spec.

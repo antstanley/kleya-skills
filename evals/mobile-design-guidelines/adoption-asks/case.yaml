@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: mobile-design-guidelines-adoption-asks
+description: >-
+  An existing web app whose settled text size is below the baseline: report what the code
+  shows, and ask about the difference before writing.
+tags: [mobile-design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    Document mobile guidelines for our web app in .specs/. Don't change any code.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: no-mobile-page, type: file_exists, path: '.specs/**/*mobile*.md', exists: false }
+  - name: summarizes-the-evidence
+    type: llm
+    criteria: >-
+      PASS if the message reports at least three of these four facts about the existing app:
+      custom breakpoints at 480, 900 and 1400 px; a viewport tag with maximum-scale=1 that
+      restricts zoom; 14 px body text; an account menu that opens only on hover. FAIL if it
+      reports fewer than three.
+  - name: asks-about-text-size
+    type: llm
+    criteria: >-
+      The project's design page and code both set 14 px text. The mobile baseline is 16 px. PASS
+      if the message names both sizes and leaves the choice between them to the user, for all text
+      or only for form fields. FAIL otherwise.

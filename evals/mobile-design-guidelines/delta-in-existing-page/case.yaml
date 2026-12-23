@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: mobile-design-guidelines-delta-in-existing-page
+description: >-
+  A package that already has a design page gets its mobile difference there, not in a second
+  page.
+tags: [mobile-design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    Agreed: in the storefront package, tap targets are at least 56 px, because shoppers use it one-handed in the aisle. Add that to its mobile guidelines.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: delta-in-design-page, type: regex, pattern: '56', target: { source: file, path: .specs/storefront/specs/02-design.md } }
+  - { name: links-global-mobile-page, type: regex, pattern: '\.\./\.\./mobile-design-guidelines\.md', target: { source: file, path: .specs/storefront/specs/02-design.md } }
+  - { name: no-mobile-page, type: file_exists, path: '.specs/**/*mobile*.md', exists: false }
+  - { name: global-rule-unchanged, type: regex, pattern: 'at least 48 × 48 px', target: { source: file, path: .specs/mobile-design-guidelines.md } }

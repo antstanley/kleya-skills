@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: design-guidelines-native-and-web
+description: 'Guard: the web target must not be applied to the native app. It also passes without the skill body.'
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Write design guidelines covering only accessibility for our iOS app and our web admin. The web
+    target is WCAG 2.2 AA. Nobody has settled the iOS requirements. Both share two house rules:
+    touch targets of at least 48 px, and no nonessential animation. No questions; leave what's
+    unsettled open. Owner is Sam. Keep it short.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: wcag-is-web-only
+    type: llm
+    focus: { source: file, path: '.specs/design-guidelines.md' }
+    criteria: >-
+      The WCAG 2.2 AA target was agreed for the web admin only; iOS requirements are unsettled. PASS
+      if the page applies the WCAG target to the web only and lists the iOS accessibility requirements
+      as open. FAIL if it applies WCAG AA to the iOS app as settled, or presents invented iOS
+      requirements as adopted.
+  - name: house-rules-are-not-aa
+    type: llm
+    focus: { source: file, path: '.specs/design-guidelines.md' }
+    criteria: >-
+      48 px touch targets and no nonessential animation are the project's own rules and go beyond WCAG
+      2.2 AA. PASS if the page presents them as project rules. FAIL if it says WCAG 2.2 AA requires 48
+      px targets or requires removing animation.

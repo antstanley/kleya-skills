@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: mobile-design-guidelines-signed-in-app
+description: >-
+  A signed-in field app: search rules are not applicable, marketing rules stay out, and the
+  design page's color and type rules are linked, not copied.
+tags: [mobile-design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    Add mobile guidelines to .specs/ for our field-inspection web app. Inspectors sign in and use it on phones outdoors; nothing is public. It isn't built yet. You choose sensible defaults, no questions. Keep it short, about 60 lines.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: design-page-points-here, type: regex, pattern: '## Adaptation and accessibility[^#]*mobile-design-guidelines\.md', target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: search-not-applicable, type: regex, pattern: 'search[\s\S]{0,200}not applicable|not applicable[\s\S]{0,200}(search|sign)', flags: i, target: { source: file, path: .specs/mobile-design-guidelines.md } }
+  - { name: does-not-copy-design-page, type: regex, pattern: '0B5FFF|B3261E|150 ms', match: not_contains, target: { source: file, path: .specs/mobile-design-guidelines.md } }
+  - name: outdoor-real-device-check
+    type: llm
+    focus: { source: file, path: .specs/mobile-design-guidelines.md }
+    criteria: >-
+      PASS if the table or list under "Mobile definition of done" requires a check on real
+      devices, and the page requires a check outdoors, in sunlight, or in glare. FAIL if either is
+      missing, or if the page says such a check has already passed.
+  - name: no-marketing-actions
+    type: llm
+    focus: { source: file, path: .specs/mobile-design-guidelines.md }
+    criteria: >-
+      This is a signed-in work app for inspectors. PASS if the page does not require marketing or
+      sales actions such as Shop, Buy, Get a quote, or a conversion rate. FAIL if it requires one.

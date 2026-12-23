@@ -56,7 +56,7 @@ Do this before writing anything. Read [`references/conventions.md`](references/c
 3. **Read the actual code** the spec covers: entry points, key modules, route handlers, stores and state, configuration. Note what exists, what doesn't, and what is load-bearing.
 4. **Decide the layering** — which content is global and which is per-package. See [Layered structure](references/conventions.md#layered-structure).
 
-If the code contradicts an existing doc, or two packages disagree on one convention, raise it with the user before writing. See [When the spec contradicts the code](references/voice-and-decisions.md#when-the-spec-contradicts-the-code).
+If the code contradicts an existing doc, or two packages disagree on one convention, stop here: show the user both versions, ask which is right, and write nothing until they answer. Skip the question only if the user has already settled it or told you not to ask. See [When the spec contradicts the code](references/voice-and-decisions.md#when-the-spec-contradicts-the-code).
 
 ### Phase 2 — Plan the structure
 
@@ -101,8 +101,8 @@ Write one file at a time, cross-linking as you go. Before the first page, read [
 
 The spec is not done until all four steps are.
 
-1. **Update `.specs/README.md`**, creating it if absent, so that it indexes every spec file and directory you created or moved: global specs in the global list, per-package sets in the per-package section, change specs in the Change specs section.
-2. **For a per-package set, update its `README.md`** (`.specs/<package>/README.md`, or `<package-location>/.specs/README.md` when co-located): open with a pointer to the global specs, then list the set.
+1. **Update `.specs/README.md`**, creating it if absent, even for a one-page spec, so that it indexes every spec file and directory you created or moved: global specs in the global list, per-package sets in the per-package section, change specs in the Change specs section.
+2. **For a per-package set, update its `README.md`** ([rule 7](references/conventions.md#layered-structure)).
 3. **Run [`references/checklist.md`](references/checklist.md)** and fix what it finds.
 4. **Offer change specs for deferred items.** Collect the Open questions and any Decision that names a planned-but-absent change. If there are any, ask the user whether to draft change specs for them, one per coherent change. If yes, follow [§Change specs](#change-specs); if no, leave them where they are. Never create one without asking.
 

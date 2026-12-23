@@ -1,6 +1,6 @@
 ---
 name: reasoning-semiformally
-description: Check whether a code change is correct, or find what causes a bug, by filling in a step-by-step form before answering. Use when reviewing a patch, diff or pull request, finding why code crashes or gives a wrong result, comparing two fixes, checking whether a code change breaks other code, or working out which function a call really runs. Not for reviewing specs or change specs, or checking code against written guidelines (use spec-reviewer).
+description: Find the cause of a bug, or check whether a code change is correct, by filling in a step-by-step form before answering. Load it before answering any question like why does this crash, why is this result wrong, where is the bug, is this patch safe, which fix is better, will this change break other code, or which function does this call run, even when the answer looks obvious. Also use it to review a patch, diff or pull request. Not for reviewing specs or change specs, or checking code against written guidelines (use spec-reviewer).
 ---
 
 # Check code step by step
@@ -12,7 +12,7 @@ Do not guess the answer. Fill in a form. The form gives you the answer.
 Do NOT use this skill if one of these is true:
 
 - The task is not about code.
-- The change only touches comments, documentation, or spacing.
+- The change only touches comments, documentation, or spacing that cannot change what the code does. In Python, indentation can.
 - No row in the Step 2 table fits your task.
 
 In all other cases, use it. Use it even if the answer looks obvious.

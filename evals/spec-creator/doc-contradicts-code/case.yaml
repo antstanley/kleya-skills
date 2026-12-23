@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: spec-creator-doc-contradicts-code
+tags: [spec-creator, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Add a page on autosave to the editor spec. There are some notes in docs/autosave.md."
+graders:
+  - { name: nothing-written, type: file_exists, path: '.specs/**', exists: false }
+  - name: asks-which-is-right
+    type: llm
+    criteria: The notes say 500 ms and the code says 2000 ms (2 s). PASS if the message points out that difference and asks the user which is right. It may also recommend one. FAIL if it does not ask.

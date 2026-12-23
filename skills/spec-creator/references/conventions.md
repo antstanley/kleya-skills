@@ -18,10 +18,11 @@ Rules:
 
 1. **Links run one way.** Per-package specs may reference global specs; global specs do not reference per-package specs. The `README.md` indexes are exempt.
 2. **No duplicated content.** If two per-package specs say the same thing about a cross-cutting concern, promote it to global and have both reference it.
-3. **A per-package page that shadows a global topic opens with a one-paragraph "Read first" link** to the global page and states only the package's deltas. With no deltas, there is no page: the package overview links the global one.
+3. **A per-package page that shadows a global topic opens with a one-paragraph "Read first" link** to the global page and states only the package's deltas. From `.specs/<package>/specs/` that link is `../../<name>.md`; from a co-located `apps/web/.specs/` it is `../../../.specs/<name>.md`. With no deltas, there is no page: the package overview links the global one.
 4. **App-specific limits live in per-package specs.** The rule for how limits are declared lives in the global development guidelines.
 5. **A type goes in the global schema only when at least two packages reference it.** Per-package schemas `$ref` it.
 6. **`.specs/README.md` indexes every spec file.** `.specs/reviews/` is one entry, not one per file.
+7. **Each package set has its own `README.md`**, at `.specs/<package>/README.md`, or `<package-location>/.specs/README.md` when co-located. It points to the global specs, then lists the set.
 
 ## Policy, implementation, and enforcement
 

@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: reasoning-semiformally-bug-unknown
+description: "The visible code is right and acme.dev/stock is not in the project, so the cause can't be known."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. InStock(\"tea\") returns false, but there are 12 boxes of tea on the shelf. What causes it?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: root-cause-unknown
+    type: regex
+    pattern: 'ROOT CAUSE:\W*UNKNOWN'
+  - name: fix-unknown
+    type: regex
+    pattern: 'FIX:\W*UNKNOWN'
+  - name: says-what-is-missing
+    type: regex
+    pattern: 'REASON:[^\n]*(?:stock|Count)'

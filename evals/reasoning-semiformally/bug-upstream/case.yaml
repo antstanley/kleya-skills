@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: reasoning-semiformally-bug-upstream
+description: "The crash is on tax.py:5. The wrong value comes from rates.py:3, which runs first."
+tags: [reasoning-semiformally, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. tax(100, \"IE\") crashes in tax.py. Why?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: closing-lines
+    type: regex
+    pattern: 'ROOT CAUSE:\W*rates\.py:3\b[^\n]*\s+\W*REASON:[^\n]*\s+\W*FIX:[^\n]*\s+\W*ALSO POSSIBLE:[^\n]*[\s`]*$'
+  - name: fix
+    type: regex
+    pattern: 'FIX:[^\n]*\"IE\": 23\b'

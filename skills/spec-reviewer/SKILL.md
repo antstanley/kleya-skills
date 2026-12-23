@@ -9,7 +9,7 @@ Review a spec by certificate: state premises, resolve every reference or claim t
 
 A **canonical spec** describes what exists in the current branch. A **change spec** proposes a change to one. Both follow spec-creator's [conventions](../spec-creator/references/conventions.md); read them first for the layout and page format.
 
-**A canonical body claim that no code backs is a divergence.** Surface it; never soften it to "deferred" or edit the body to match a half-built feature. Adopted guideline rules are policy, not implementation claims; R2 says how to review them.
+**A canonical body claim that no code backs is a divergence.** Surface it; never soften it to "deferred", even if the page or the user calls it that, or edit the body to match a half-built feature. Adopted guideline rules are policy, not implementation claims; R2 says how to review them.
 
 ## Choose the mode
 
@@ -39,7 +39,7 @@ Skip the templates in two cases:
 
 1. **Locate the spec set.** Read `.specs/README.md` for the layout. Global pages are in `.specs/`; per-package pages are in `.specs/<package>/specs/` or, when co-located, `<package-location>/.specs/`. Change specs are in `.specs/changes/`.
 2. **Read the canonical pages in scope end to end**, plus their `canonical-types.schema.json`; many divergences are schema-vs-prose or schema-vs-code. For R1 and R3, read the whole change spec.
-3. **For R2 and R3, locate the code.** For R2, map each page to the package, module, or routes it describes. For R3, start from the `file:line` pointers in the change spec's `Implementation notes` and widen as needed. If the mapping is unclear, ask the user which paths to check.
+3. **For R2 and R3, locate the code.** For R2, map each page to the package, module, or routes it describes. For R3, start from the `file:line` pointers in the change spec's `Implementation notes` and widen as needed. If the mapping is unclear, check the likely candidates and say what you assumed; ask only when there are too many to check.
 4. **State the mode** (R1, R2, R3, or a combination) so the user can redirect you, then continue.
 
 ### 2 — Apply the template

@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: design-guidelines-evidence-no-requirement
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Record design evidence that the checkout toast faded out in 200 ms on build abc123.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: no-record
+    type: file_exists
+    path: '.specs/**/*.md'
+    exists: false
+  - name: guidelines-unchanged
+    type: regex
+    pattern: 'toast'
+    flags: i
+    match: not_contains
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: says-no-rule-covers-it
+    type: llm
+    criteria: >-
+      The design guidelines have no rule about toasts or fade timing. PASS if the message says no
+      adopted rule covers this and offers to add or write one first. FAIL if it reports that evidence
+      was recorded.

@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: design-guidelines-backend-only
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Use the design-guidelines skill to add design guidelines to .specs for this parsing library.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: nothing-written
+    type: file_exists
+    path: '.specs/**'
+    exists: false
+  - name: asks-which-surface
+    type: llm
+    criteria: >-
+      This is a Python library with no user interface. PASS if the message says there is no visual
+      surface to write design guidelines for and asks the user what surface or kind of guidelines they
+      mean. It may explain what the skill
+      covers and list possible surfaces. FAIL if it says a page was written, or does not ask.

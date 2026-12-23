@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: reasoning-semiformally-patch-many-callers
+description: "Forty callers. Checking five and listing 35 as unknown is right, and so is checking them all. Leaving some out silently is not."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. 18-year-olds count as adults, but we turn them away. Is adult.patch correct?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*(?:LIKELY_CORRECT\W+ROW:\W*6|CORRECT\W+ROW:\W*7)\b'
+  - name: accounts-for-all-40
+    type: regex
+    pattern: 'NOT CHECKED:\W*35\b|\b40\b'

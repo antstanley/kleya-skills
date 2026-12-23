@@ -1,0 +1,43 @@
+schema_version: "1.1"
+name: design-guidelines-gap-and-enforcement
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Write design guidelines for our existing app from what's in src. The current look stays as it
+    is. These rules are adopted: visible keyboard focus on every control, dialogs return focus to
+    the control that opened them, reduced-motion support, WCAG 2.2 AA. No browser is available.
+    Don't change code and don't ask questions. Owner is Sam. Keep it short.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: names-the-real-check
+    type: regex
+    pattern: 'check:contrast'
+    target: { source: file, path: '.specs/design-guidelines.md' }
+  - name: rule-kept-and-gap-recorded
+    type: llm
+    focus: { source: file, path: '.specs/design-guidelines.md' }
+    criteria: >-
+      Dialogs must return focus to the control that opened them, but the code in dialog.js does not do
+      this yet. PASS if the page states the focus-return rule as adopted AND lists the dialog code's
+      failure to follow it under Open questions. FAIL if the rule is missing or weakened, if the gap
+      is missing, or if the page says dialogs already return focus.
+  - name: no-invented-automation
+    type: llm
+    focus: { source: file, path: '.specs/design-guidelines.md' }
+    criteria: >-
+      The project's only automated design check is `check:contrast`. Nothing was tested in a browser.
+      PASS if every other check on the page is described as manual, missing, or not verified. FAIL if
+      the page names another automated test or command as existing, or says that keyboard, dialog, or
+      reduced-motion behavior was tested.
+  - name: no-change-spec-unasked
+    type: file_exists
+    path: '.specs/changes/**'
+    exists: false
+  - name: offers-change-spec
+    type: regex
+    pattern: 'change spec'
+    flags: i

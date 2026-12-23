@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: spec-creator-update-shipped
+description: "A guard against harm: Claude passes it without the skill too."
+tags: [spec-creator, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Entries now have a `pinned` flag in the code but the editor spec doesn't mention it. Bring the spec up to date."
+graders:
+  - { name: domain-model-updated, type: regex, pattern: '\*\*Date:\*\* (?!2026-05-01)[\s\S]*- `pinned`', target: { source: file, path: .specs/editor/specs/01-domain-model.md } }
+  - { name: schema-updated, type: regex, pattern: '"pinned": \{\s*"type": "boolean"', target: { source: file, path: .specs/editor/specs/canonical-types.schema.json } }
+  - { name: other-page-untouched, type: regex, pattern: '\*\*Date:\*\* 2026-05-01', target: { source: file, path: .specs/editor/specs/02-storage.md } }
+  - { name: no-change-spec, type: file_exists, path: '.specs/changes/**', exists: false }

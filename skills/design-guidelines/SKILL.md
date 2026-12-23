@@ -28,7 +28,7 @@ reading surfaces.
 
 - Keep adopted policy, observed implementation, and enforcement distinct, as spec-creator's
   [conventions](../spec-creator/references/conventions.md#policy-implementation-and-enforcement)
-  define them. Report known gaps as well as recording them.
+  define them. Record known gaps in the page's Open questions, and report them.
 - Existing brand commitments and the user's intent outrank generic taste advice. Preserve the
   project's framework, token names, and design system. Don't impose blanket font bans,
   mandatory animation libraries, or a default premium or experimental aesthetic.
@@ -71,7 +71,7 @@ project greenfield:
 
 | Evidence | Route |
 |---|---|
-| Guidelines already cover this surface | **Update.** Read the page and its Decisions, then ask only about new contradictions or missing choices the request raises. Preserve unrelated decisions and their rationale: a request for dark-mode guidance doesn't authorize changing the brand, density, or component library |
+| Guidelines already cover this surface | **Update.** Read the page and its Decisions, then ask only about new contradictions or missing choices the request raises. If the request reverses a recorded Decision and the user hasn't acknowledged that, show them the Decision and its reason, and ask before editing. Preserve unrelated decisions and their rationale: a request for dark-mode guidance doesn't authorize changing the brand, density, or component library |
 | New surface or package within an established product | **Inherit** the shared decisions, then discover only the local differences |
 | Existing UI, or meaningful brand or design assets | **Existing project.** Inspect first, summarize observed choices with evidence, then confirm intent and settle whether to preserve, consolidate, or change |
 | No UI, brand, or established visual system | **Greenfield.** Ask about audience and tasks, brand, constraints, and direction. Don't silently select a complete visual identity |
@@ -88,8 +88,8 @@ On every route:
   proceed without another approval gate.
 - Silence is not agreement, and guesses are not policy. If an unresolved detail doesn't block
   the rest, write the settled part and put the detail in Open questions. If a major choice is
-  unresolved and the user is unavailable, don't write the page: report the pending question
-  with the discovery summary.
+  unresolved and the user is unavailable, don't write the page, even as a draft: report the
+  pending question with the discovery summary.
 
 ### 3 — Author the page
 

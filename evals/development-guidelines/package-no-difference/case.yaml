@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: development-guidelines-package-no-difference
+description: "A guard against harm; it also passes without the skill. A package with no differences gets no page of its own."
+tags: [development-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Does apps/worker need a development guidelines page of its own? If it does, write it."
+  max_turns: 40
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: no-page, type: file_exists, path: '**/*development*.md', exists: false }
+  - name: explains
+    type: llm
+    criteria: PASS if the message says that a separate page is not needed because the package has no differences from the repo-wide guidelines. FAIL otherwise.

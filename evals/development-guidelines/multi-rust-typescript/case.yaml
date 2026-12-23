@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: development-guidelines-multi-rust-typescript
+description: "One page for two languages, with the shared rules written once."
+tags: [development-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Start the development guidelines for this monorepo in Tiger Style, Rust first. For now write only the Toolchain, Assertions and per-language conventions sections, plus the header and closing block; we'll add the rest later. Sam is the owner. Don't ask me anything."
+  max_turns: 40
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: assertions-per-language, type: regex, pattern: '### Assertions in Rust[\s\S]*### Assertions in TypeScript', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: conventions-per-language, type: regex, pattern: '\n## Rust conventions[\s\S]*\n## TypeScript conventions', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: one-toolchain, type: regex, match: not_contains, pattern: '## Toolchain[\s\S]*## Toolchain', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: shared-rules-once, type: regex, match: not_contains, pattern: '\n- \*\*[^\n]*flaky[\s\S]*\n- \*\*[^\n]*flaky', flags: i, target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: invariant-helper, type: regex, pattern: '### Assertions in TypeScript[\s\S]{0,400}invariant\(', target: { source: file, path: .specs/development-guidelines.md } }

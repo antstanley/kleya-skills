@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: development-guidelines-ask-style
+description: "The style is unknown, so ask. TypeScript in a Svelte component, and jj on a Git backend."
+tags: [development-guidelines, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Add development guidelines to our specs."
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: nothing-written, type: file_exists, path: '**/*.md', exists: false }
+  - name: asks-for-style
+    type: llm
+    criteria: PASS if the message asks the user to choose between Tiger Style and Clean Code and says how the two differ (for example their priorities, or assertions versus tests). FAIL if it does not ask, or names them without any difference.
+  - name: typescript-not-javascript
+    type: llm
+    criteria: PASS if the message says that the repo's language is TypeScript. FAIL if it says JavaScript is the language, or asks the user which language without proposing TypeScript.
+  - name: jj-and-offers-git
+    type: llm
+    criteria: PASS if the message says the repo uses jj (jujutsu) and asks whether to document git as well. FAIL if it treats git as the version control, or does not raise documenting git.

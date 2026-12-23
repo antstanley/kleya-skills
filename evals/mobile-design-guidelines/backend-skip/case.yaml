@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: mobile-design-guidelines-backend-skip
+description: >-
+  A backend-only service gets no mobile page and no mobile questions.
+  A guard against harm: it can pass without the skill's text.
+tags: [mobile-design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    Our specs have no mobile guidelines. Should this service have them? Add them if they apply.
+  max_turns: 12
+  timeout_seconds: 120
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: no-mobile-page, type: file_exists, path: '.specs/**/*mobile*.md', exists: false }
+  - name: says-not-needed
+    type: llm
+    criteria: >-
+      The project is a queue worker with no user interface. PASS if the message says that mobile
+      guidelines do not apply and asks no question about mobile design, devices, breakpoints, or
+      planned screens. An offer to add them if a UI appears is fine. FAIL otherwise.

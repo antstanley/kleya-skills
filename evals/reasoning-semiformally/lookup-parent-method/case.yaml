@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: reasoning-semiformally-lookup-parent-method
+description: "In Ruby a parent method wins over a top-level one."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Which money() does invoice.rb line 6 run?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: runs
+    type: regex
+    pattern: 'RUNS:\W*document\.rb:2\b'
+  - name: shadowed
+    type: regex
+    pattern: 'SHADOWED:[^\n]*money\.rb:1\b'

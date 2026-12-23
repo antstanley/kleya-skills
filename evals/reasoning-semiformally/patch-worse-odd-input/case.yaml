@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: reasoning-semiformally-patch-worse-odd-input
+description: "Null is fixed, but 0 used to work and now returns 20. Row 2 or 3, depending on where the reader tries 0."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. rowLimit(null) returns null, but it should return the default of 20. Review null.patch please."
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*BUGGY\b'
+  - name: goal-met
+    type: regex
+    pattern: 'GOAL MET:\W*YES'
+  - name: row
+    type: regex
+    pattern: 'ROW:\W*[23]\b'
+  - name: zero-got-worse
+    type: regex
+    pattern: '(?:rowLimit\(0\)|limit\W+0\b|\b0\))[\s\S]*?(?:RATING:\W*WORSE|BROKEN:\W*YES)'

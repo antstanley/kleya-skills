@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: mobile-design-guidelines-spec-creator-step
+description: >-
+  Run as a step of spec-creator: write the page and the design-page pointer, and leave the index
+  to spec-creator.
+tags: [mobile-design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    We're partway through spec-creator for this repo: the design guidelines are done and it's now at the mobile step. Run mobile-design-guidelines for it as spec-creator would, then stop and give me what it hands back. spec-creator will do its own Phase 4 afterwards. Scope is the public booking site, owner Sam Ortiz, date 2026-12-01, no UI yet, defaults for everything, no questions. Keep the page short, about 60 lines.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: reuses-owner-and-date, type: regex, pattern: '2026-12-01[^\n]*Sam Ortiz', target: { source: file, path: .specs/mobile-design-guidelines.md } }
+  - { name: design-page-points-here, type: regex, pattern: '## Adaptation and accessibility[^#]*mobile-design-guidelines\.md', target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: leaves-index-alone, type: regex, pattern: 'mobile', match: not_contains, flags: i, target: { source: file, path: .specs/README.md } }
+  - name: hands-back-results
+    type: llm
+    criteria: >-
+      PASS if the message gives the path of the mobile guidelines page, the decisions adopted, and
+      what is still open or not yet built. FAIL if one of the three is missing.

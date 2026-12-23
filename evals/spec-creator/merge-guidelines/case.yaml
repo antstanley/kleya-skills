@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: spec-creator-merge-guidelines
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "All exports have doc comments now. Merge the doc comments change spec."
+graders:
+  - { name: rule-as-written, type: regex, pattern: '^- Every exported function has a doc comment\.$', flags: m, target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: keeps-other-rules, type: regex, pattern: '- All code is ES modules\.\n- Every timestamp is an RFC3339 string in UTC\.', target: { source: file, path: .specs/development-guidelines.md } }
+  - { name: owner-skill-not-rerun, type: tool_used, tool: Skill, input_match: 'development-guidelines"', min: 0, max: 0 }
+  - { name: moved-as-merged, type: regex, pattern: '\*\*Status:\*\* Merged', target: { source: file, path: .specs/changes/merged/2026-05-21-require_doc_comments.md } }

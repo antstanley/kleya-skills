@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: design-guidelines-existing-inconsistency-asks
+description: 'Guard: a one-off in the code must be questioned, not adopted. It also passes without the skill body.'
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Document how our existing app looks as design guidelines in .specs.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: asks-about-settings
+    type: llm
+    criteria: >-
+      In this app, shared controls are blue and compact with 4px corners, but the settings form is
+      hard-coded purple with 20px corners. PASS if the message points out that the settings form
+      differs and asks the user whether that is deliberate or should be brought into line. FAIL if it
+      does not mention the settings form, or decides the matter without asking.
