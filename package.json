@@ -1,0 +1,10 @@
+{
+  "name": "kleya-skills",
+  "version": "0.1.0",
+  "description": "Agent skills for Kleya.",
+  "license": "MIT",
+  "repository": "github:antstanley/kleya-skills",
+  "private": true,
+  "type": "module",
+  "main": "./opencode.js"
+}

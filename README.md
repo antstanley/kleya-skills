@@ -37,6 +37,22 @@ codex plugin add kleya@kleya-skills
 gemini extensions install https://github.com/antstanley/kleya-skills
 ```
 
+### Kiro
+
+In the Powers panel, choose **Add Custom Power**, then **Import power from a repository URL**, and enter:
+
+```text
+https://github.com/antstanley/kleya-skills
+```
+
+### OpenCode
+
+```sh
+opencode plugin -g kleya-skills@git+https://github.com/antstanley/kleya-skills.git
+```
+
+Leave out `-g` to install it for the current project only.
+
 ### `npx skills`
 
 ```sh

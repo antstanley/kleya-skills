@@ -8,6 +8,8 @@ This repo ships one set of skills to several harnesses. `skills/` is the only co
 | `.claude-plugin/` | Claude Code plugin and marketplace |
 | `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json` | Codex plugin and marketplace |
 | `gemini-extension.json` | Gemini CLI extension |
+| `plugin.json` | Kiro power, in the [Agent Plugins](https://agent-plugins.org) format. Codex can read it too |
+| `package.json`, `opencode.js` | OpenCode plugin |
 | `install.sh` | Generic `.agents/skills` directories |
 
 `npx skills` finds `skills/` without a manifest.
@@ -37,7 +39,7 @@ claude plugin validate .
 
 ## Releasing
 
-Set the same new `version` in `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, and `gemini-extension.json`. Claude Code users don't get changes until the version changes.
+Set the same new `version` in `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `gemini-extension.json`, `plugin.json`, and `package.json`. `scripts/check.py` fails if they differ. Claude Code users don't get changes until the version changes.
 
 ## Version control
 

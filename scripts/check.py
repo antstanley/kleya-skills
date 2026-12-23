@@ -11,6 +11,7 @@ MANIFESTS = [
     ".claude-plugin/plugin.json",
     ".codex-plugin/plugin.json",
     "gemini-extension.json",
+    "plugin.json",
 ]
 MARKETPLACES = [
     ".claude-plugin/marketplace.json",
@@ -30,7 +31,12 @@ def check_manifests() -> None:
         if None in values.values() or len(set(values.values())) != 1:
             errors.append(f"manifests disagree on {field}: {values}")
 
-    name = manifests[MANIFESTS[0]].get("name")
+    # package.json has its own name, so only its version has to match.
+    first = manifests[MANIFESTS[0]]
+    if load("package.json").get("version") != first.get("version"):
+        errors.append(f"package.json: version must be {first.get('version')!r}")
+
+    name = first.get("name")
     marketplaces = {path: load(path) for path in MARKETPLACES}
     if len({m.get("name") for m in marketplaces.values()}) != 1:
         errors.append("marketplaces disagree on name")
