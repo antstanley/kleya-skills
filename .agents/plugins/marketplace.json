@@ -1,0 +1,20 @@
+{
+  "name": "kleya-skills",
+  "interface": {
+    "displayName": "Kleya Skills"
+  },
+  "plugins": [
+    {
+      "name": "kleya",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

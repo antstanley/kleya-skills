@@ -1,0 +1,16 @@
+{
+  "name": "kleya-skills",
+  "owner": {
+    "name": "antstanley"
+  },
+  "metadata": {
+    "description": "Agent skills for Kleya."
+  },
+  "plugins": [
+    {
+      "name": "kleya",
+      "source": "./",
+      "description": "Agent skills for Kleya."
+    }
+  ]
+}
