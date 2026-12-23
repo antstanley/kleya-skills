@@ -181,9 +181,9 @@ policy/implementation distinction above. Tell the user what was written, what ev
 was inspected, and what remains unverified. Offer a change spec for surfaced implementation
 work under spec-creator's existing rules; do not create it as a side effect.
 
-Downstream, spec-planner reads `Design definition of done` and relevant package deltas for
-UI tasks. Builder briefs carry those rules, and review uses code, rendered output, and
-interaction evidence as appropriate. The authoring skill itself does not run a redesign.
+UI tasks should follow `Design definition of done` and relevant package deltas. Review them
+using code, rendered output, and interaction evidence as appropriate. The authoring skill
+itself does not run a redesign.
 
 ## Supporting references
 

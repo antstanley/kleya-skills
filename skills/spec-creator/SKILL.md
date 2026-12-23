@@ -1,6 +1,6 @@
 ---
 name: spec-creator
-description: Create, expand, or change formal design specifications for an app, package, or codebase. Triggers on "create/write a spec", "document the design", "promote to a global spec", or proposing/merging a change spec ("draft a change spec", "RFC for X", "merge the change spec"). Output is a numbered, layered directory of markdown plus a JSON Schema sidecar (repo-wide globals + per-package specs); a change spec is a single document under .specs/changes/. To plan a spec's implementation, use spec-planner; to build that plan, use spec-builder.
+description: Create, expand, or change formal design specifications for an app, package, or codebase. Triggers on "create/write a spec", "document the design", "promote to a global spec", or proposing/merging a change spec ("draft a change spec", "RFC for X", "merge the change spec"). Output is a numbered, layered directory of markdown plus a JSON Schema sidecar (repo-wide globals + per-package specs); a change spec is a single document under .specs/changes/.
 ---
 
 # Spec Creator
@@ -20,7 +20,7 @@ clarification is needed. Missing tools do not waive independent-review requireme
 
 **A spec is the canonical definition of what exists in the current branch.** Not a plan, not a wishlist, not an MVP cut. Body sections describe code that is checked in. Aspirational content — "to be tuned later", "deferred", "next iteration" — lives **only** in the closing `Assumptions / Decisions / Open questions` block of each page.
 
-If something the spec describes does not exist in the code, that's a **divergence**. Flag it; do not paper over it with "deferred at MVP". Plans to resolve divergence are a separate workflow handled by other skills.
+If something the spec describes does not exist in the code, that's a **divergence**. Flag it; do not paper over it with "deferred at MVP". Plans to resolve divergence are a separate workflow.
 
 This rule shapes every section. A `Routes` section lists routes that exist. A `Plugins mounted` section lists plugins that the app actually mounts. A `Database shape` section describes the schema of the IndexedDB store as it is, not as it will be.
 
@@ -32,13 +32,12 @@ adopted rule. This permits greenfield policy, not invented UI or tooling.
 
 ## Relationship to companion skills
 
-spec-creator is the head of a spec pipeline and the hub its siblings build on:
+spec-creator is the hub its siblings build on:
 
 - **development-guidelines** (this plugin) writes the `development-guidelines.md` page of the spec set. Phase 3 invokes it rather than hand-writing that page.
 - **design-guidelines** (this plugin) writes `.specs/design-guidelines.md`, with greenfield discovery or evidence-first adoption of an existing interface. Phase 3 invokes it for applicable visual surfaces.
 - **mobile-design-guidelines** (this plugin) writes `.specs/mobile-design-guidelines.md`, tailoring a generic mobile baseline (layout, breakpoints, touch, navigation, performance, mobile testing) to web surfaces used on phones and tablets. Phase 3 invokes it after design-guidelines, which governs where the two overlap.
 - **spec-reviewer** (this plugin) reviews the specs this skill produces — a change spec against the canonical spec, a canonical spec against the code, or a change spec against the code. Invoke it after drafting a change spec, on suspected drift, or before a merge.
-- **spec-planner** (the `spec-planner` plugin) turns a finished spec into a buildable, dependency-ordered plan; **spec-builder** (the `spec-builder` plugin) then implements that plan. When the user asks "and how do we build this", point them downstream — spec-planner, then spec-builder.
 
 The companions follow this skill's conventions and do not restate them.
 

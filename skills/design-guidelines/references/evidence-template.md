@@ -68,7 +68,7 @@ keyboard or assistive-technology checks. No broader claim than these results sup
 historical failures available; only a new applicable passing check resolves a current gap.>
 ```
 
-These row labels do not replace spec-reviewer verdicts or builder done certificates.
+These row labels do not replace spec-reviewer verdicts.
 Keep large logs/screenshots with the project's review artifacts and link them, rather
 than copying them into canonical policy. Verify local links. If temporary evidence must
 be cleaned up, retain a compact durable record/archive in an agreed location and update

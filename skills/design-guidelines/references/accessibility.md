@@ -64,8 +64,8 @@ conditions and exceptions. Component-library selection does not prove conformanc
 
 ## Acceptance and evidence
 
-Put accessibility acceptance in `Design definition of done`, so existing planner and
-builder handoffs inherit it for applicable UI tasks. Each item names the journey/state,
+Put accessibility acceptance in `Design definition of done`, so applicable UI tasks
+inherit it. Each item names the journey/state,
 adopted criterion or project policy, expected behavior, and evidence needed. Keep supporting
 evidence with the task/review artifacts and reference it instead of copying audit logs
 into the canonical policy page. Use [the evidence record](evidence-template.md)

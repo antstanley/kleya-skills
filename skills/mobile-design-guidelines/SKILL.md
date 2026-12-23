@@ -182,8 +182,8 @@ what was written, which baseline rules were adapted or omitted and why, what evi
 inspected, and what remains unverified. Offer a change spec for surfaced implementation
 work under spec-creator's rules; do not create it as a side effect.
 
-Downstream, spec-planner reads `Mobile definition of done` alongside `Design definition of
-done` for UI tasks on mobile-used surfaces. The authoring skill does not change the UI.
+UI tasks on mobile-used surfaces should follow `Mobile definition of done` alongside
+`Design definition of done`. The authoring skill does not change the UI.
 
 ## Supporting references
 

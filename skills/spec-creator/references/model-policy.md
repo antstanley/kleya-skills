@@ -29,5 +29,4 @@ These are considerations for choosing what to run the session on, not fixed defa
 explicit request overrides ("write this spec at max effort"). If you want `spec-reviewer`
 enforced on a specific model, it is self-contained enough (spec + code → verdict) to dispatch
 as a `Workflow` `agent()` with the model and effort you choose — the authoring roles rely on
-shared session context and do not isolate as cleanly. Only spec-builder, which fans out,
-selects a model per sub-agent as a matter of course.
+shared session context and do not isolate as cleanly.
