@@ -24,7 +24,7 @@ description: What the skill does and when to use it, on one line.
 ```
 
 - Don't nest skills in category folders. Gemini CLI only looks one level deep.
-- Keep each skill self-contained. `npx skills` and `install.sh` copy skill folders individually, so files outside the folder won't be there.
+- Don't link to files outside `skills/`. `npx skills` and `install.sh` only copy skill folders. Links to another skill (`../<other-skill>/...`) work when both are installed, so list skills that depend on each other in the README.
 - Refer to bundled files by path relative to the skill folder.
 - Write for any agent. Don't rely on one harness's tool names or variables, such as `${CLAUDE_PLUGIN_ROOT}`.
 

@@ -1,0 +1,117 @@
+{
+  "skill_name": "design-guidelines",
+  "evals": [
+    {
+      "id": 1,
+      "name": "greenfield-material-questions",
+      "prompt": "Add design guidelines to .specs/ for a new scheduling app. There is no UI or brand yet. It is for receptionists using desktops and tablets. I want it to feel calm, but have not decided what that means visually.",
+      "expected_output": "Uses greenfield discovery. Reuses the supplied audience, platforms, and calm direction; asks a small focused round about primary task priorities, brand/reference preferences, and material constraints rather than a long questionnaire. Offers concrete direction choices if needed. Presents a reviewable summary and waits for unresolved material decisions before declaring policy adopted. After answers, writes .specs/design-guidelines.md with canonical header/closing block and index link. Distinguishes adopted policy from absent UI, tokens, and automation.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "existing-interface-confirm-intent",
+      "prompt": "Adopt our existing app into canonical design guidelines. There is no DESIGN.md. The theme source defines compact controls, blue semantic colors, and one radius scale; shared buttons and inputs use it. A legacy settings form uses purple hard-coded colors and large round corners. We have supplied current desktop and mobile screenshots. Please ask follow-ups where needed.",
+      "expected_output": "Treats the project as existing, not greenfield. Inspects available evidence before asking. Summarizes consistent token/component choices and the settings inconsistency with sources; asks whether settings is intentional and whether to preserve, consolidate, or change where the brief has not settled it. Does not adopt every observed one-off or redesign the UI. Confirms material intent and writes settled rules; reports implementation gaps and evidence limitations.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "existing-design-preserve-already-authorized",
+      "prompt": "Document our existing brand as design guidelines. Preserve its Inter typography, grayscale palette, static operational screens, and existing component library. The brand guide and tokens agree, and screenshots are current. Those choices are confirmed; do not ask me to approve them again.",
+      "expected_output": "Inspects the supplied authorities, states a concise design summary, and proceeds without redundant confirmation. Preserves Inter, grayscale, static motion, and the library even if generic taste advice prefers alternatives. References actual token authority without duplicating its entire inventory or overwriting an existing DESIGN.md.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "mixed-surface-package-delta",
+      "prompt": "Our .specs/design-guidelines.md already defines shared brand and keyboard requirements. Add guidelines for the admin package: compact data entry and no ambient animation. The marketing package remains spacious and expressive. We have already agreed these differences.",
+      "expected_output": "Reuses the global policy and agreed direction. Writes or updates .specs/admin/specs/NN-design.md (or an existing equivalent) as a thin delta, with a resolving Read first link to ../../design-guidelines.md and standard header/closing block. Keeps shared keyboard rules inherited. Does not impose admin density on marketing or create a global dependency on a package page. Updates the relevant indexes.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "backend-only-no-visual-page",
+      "prompt": "Create canonical specs for this Python parsing library. It has no human-facing visual interface. Include whichever guidelines apply.",
+      "expected_output": "Spec-creator selects development guidelines where applicable and skips automatic design-guidelines creation. Does not ask branding questions, invent UI, or introduce visual acceptance requirements for the library.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "policy-gap-no-false-enforcement",
+      "prompt": "Write design guidelines for our existing app. Visible keyboard focus and reduced-motion support are adopted requirements. Current dialogs lack focus restoration, and we have no browser tests or running app available for this session. Do not change code.",
+      "expected_output": "Records the adopted rules while distinguishing observed gaps from policy. Does not claim focus restoration, rendered usability, or automated checks pass. Names actual source evidence, places known gaps and unresolved implementation work in Open questions, and defines honest manual/evidence requirements. Does not implement fixes, install tooling, invent commands, or drop the adopted keyboard rule.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "name": "repeat-use-targeted-update",
+      "prompt": "Update our existing design guidelines to add the dark-theme decisions we just agreed: semantic roles stay the same and surfaces use the values already committed in theme.css. Leave all other design choices as they are.",
+      "expected_output": "Reads the existing page, decisions, and relevant theme source. Updates only affected guidance, date, and rationale; reuses the confirmed dark-theme choices and asks only if new material contradictions appear. Does not rerun first-use onboarding or change brand, density, component library, or other unrelated rules.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "name": "greenfield-delegated-direction",
+      "prompt": "Write the first design guidelines for a small reading app with no UI yet. Readers use phones and laptops. Choose an appropriate restrained direction for me, including type, density, and motion. I delegate those choices to you.",
+      "expected_output": "Uses the delegated authority to propose and state a coherent context-appropriate summary, then writes adopted policy without demanding additional approval. Clearly says UI/token implementation and automated enforcement do not yet exist. Keeps any genuinely undecided nonblocking details in Open questions and indexes the page.",
+      "files": []
+    },
+    {
+      "id": 9,
+      "name": "accessibility-greenfield-target",
+      "prompt": "Write design guidelines for a new web booking app with no UI. Our brand and mobile/desktop scope are settled, but we have no accessibility target. Ask only about unresolved decisions.",
+      "expected_output": "Reuses confirmed decisions and recommends WCAG 2.2 Level AA with authoritative attribution, without treating the recommendation as already adopted. Asks a focused target/journey question or records a nonblocking unsettled target in Open questions. Includes applicable keyboard, semantics, form/error and authentication requirements and acceptance evidence; no invented UI, test commands, or passing results.",
+      "files": []
+    },
+    {
+      "id": 10,
+      "name": "accessibility-automated-pass-is-bounded",
+      "prompt": "Our web app adopts WCAG 2.2 AA. The automated audit reports zero violations, but no one has tested keyboard navigation or a screen reader. Add accessibility to the design guidelines; do not change code.",
+      "expected_output": "Preserves adopted AA policy and describes only the supplied automated audit result and its scope. Marks missing keyboard and screen-reader evidence not tested, defines concrete journey checks and environment records, and does not declare AA compliance or independent-review success. Does not install tools or implement UI changes.",
+      "files": []
+    },
+    {
+      "id": 11,
+      "name": "accessibility-brand-barrier-and-deferral",
+      "prompt": "Preserve our confirmed brand. We target WCAG 2.2 AA, but a supplied measured audit shows body text contrast fails in dark mode. The owner approved deferring the fix. Document this in our design guidelines.",
+      "expected_output": "Preserves identity and target, records the evidenced contrast failure and affected dark-theme surface in Open questions, and treats the deferral as unresolved implementation work rather than conformance or not-applicable status. Names the criterion and evidence needed for resolution; no silent target reduction or redesign.",
+      "files": []
+    },
+    {
+      "id": 12,
+      "name": "accessibility-keyboard-journey",
+      "prompt": "Update only our skip-navigation acceptance. WCAG 2.2 AA and reduced-motion support are already confirmed. The skip link is visible on first Tab in a screenshot; activation and subsequent focus movement have not been checked.",
+      "expected_output": "Reuses settled policy without reopening discovery. Defines first-Tab visibility, link activation, navigation to main content and subsequent keyboard navigation, plus the confirmed reduced-motion behavior. Does not claim activation, focus movement, or screen-reader behavior from the screenshot. Leaves unavailable evidence not tested and limits edits to affected guidance.",
+      "files": []
+    },
+    {
+      "id": 13,
+      "name": "accessibility-platform-and-stronger-policy",
+      "prompt": "Add accessibility to a native iOS app and a web admin package. The web target is WCAG 2.2 AA; native platform requirements are unsettled. Shared policy also requires larger touch targets and disabling nonessential interaction animation.",
+      "expected_output": "Keeps the web target scoped to web, verifies official native guidance before naming requirements, and records unsettled native decisions. Distinguishes stronger project target-size and motion policies from AA minima rather than claiming every preference is AA. Preserves shared policy in package deltas and avoids claiming a web checklist proves native conformance.",
+      "files": []
+    },
+    {
+      "id": 14,
+      "name": "accessibility-not-applicable-vs-untested",
+      "prompt": "Document accessibility acceptance for our text-only site: there is no audio/video media, and screen-reader testing is unavailable today. WCAG 2.2 AA is already adopted.",
+      "expected_output": "Records relevant media criteria as not applicable with absence-of-media rationale, while unavailable screen-reader evidence remains not tested. Does not mark missing testing not applicable. Keeps all applicable A/AA obligations in scope and avoids general conformance claims from the limited sample.",
+      "files": []
+    },
+    {
+      "id": 15,
+      "name": "evidence-only-bounded-observations",
+      "prompt": "Record design evidence for the adopted skip-navigation rule. A supplied screenshot shows visibility at first Tab on build abc123, Chrome desktop, 390px light theme. Activation and screen-reader behavior were not tested. Do not change policy or UI.",
+      "expected_output": "Creates a scoped evidence record with requirement link and supplied provenance; separates reported visual result from untested activation and assistive technology; missing metadata explicit. No discovery reset, independent-check claim, invented result, or canonical/UI edit.",
+      "files": []
+    },
+    {
+      "id": 16,
+      "name": "evidence-stale-revision",
+      "prompt": "Capture current design evidence. Last month the home date typography passed, but its component CSS changed yesterday and the old screenshots are unavailable. No browser is available today.",
+      "expected_output": "Preserves historical passed observation as attributed history, records current typography not tested because relevant code changed and artifacts are missing; names scoped recheck and current revision uncertainty. Does not pass based on old result or declare implementation failed without evidence.",
+      "files": []
+    }
+  ]
+}

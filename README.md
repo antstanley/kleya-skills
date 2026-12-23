@@ -2,6 +2,19 @@
 
 Agent skills for Kleya, packaged as one plugin. Every install route uses the same [`skills/`](skills/) directory.
 
+## Skills
+
+| Skill | What it does |
+| --- | --- |
+| `spec-creator` | Writes and updates design specs, including change specs |
+| `spec-reviewer` | Checks specs against each other and against the code |
+| `development-guidelines` | Adds a coding, testing and tooling guidelines page to a spec |
+| `design-guidelines` | Adds a visual and interaction design guidelines page to a spec |
+| `mobile-design-guidelines` | Adds a mobile web design guidelines page to a spec |
+| `reasoning-semiformally` | Checks patches and traces bugs using structured reasoning templates |
+
+The first five link to each other, so install them together.
+
 ## Install
 
 ### Claude Code
