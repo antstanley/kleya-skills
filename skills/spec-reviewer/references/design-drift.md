@@ -9,8 +9,9 @@ observed deviations as policy, or change the canonical guidelines.
 
 ## Establish the comparison
 
-Read the global design guidelines, the mobile design guidelines when present, and the
-applicable package deltas with their decisions. Resolve inheritance before judging a local
+Read the global design guidelines, the separate mobile page if the specs still have one, and the
+applicable package deltas with their decisions. Apply each rule at the widths and input it names;
+two values for one rule, with no condition separating them, are a policy conflict. Resolve inheritance before judging a local
 difference: an adopted compact admin layout need not match an expressive marketing page. A
 package cannot silently weaken shared accessibility commitments; an unresolved
 contradiction is a policy conflict.

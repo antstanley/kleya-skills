@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: design-guidelines-separate-page-conflict-asks
+description: >-
+  The two older pages disagree on one rule, with nothing to say which applies where: ask, and edit
+  nothing until the user answers.
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Fold our mobile guidelines page into the design guidelines, so that there is one page.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: asks-about-body-text
+    type: llm
+    criteria: >-
+      One page says that body text is 14 px and the other says at least 16 px. PASS if the message
+      names both sizes and asks the user which is right or where each applies. FAIL otherwise.
+  - { name: design-page-unchanged, type: regex, pattern: '- Body text is 14 px\.\n\n## Interaction\n', target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: mobile-page-unchanged, type: regex, pattern: 'Body text is at least 16 px\.\n- Tap targets are at least 48 × 48 px', target: { source: file, path: .specs/mobile-design-guidelines.md } }

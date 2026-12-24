@@ -1,0 +1,50 @@
+schema_version: "1.1"
+name: design-guidelines-one-page-dense-and-phone
+description: >-
+  A product that is dense on desktop and also used on phones: one page, where every value that
+  doesn't suit all screens says where it applies. Two pages used to contradict each other here.
+  The template and web baseline carry this too, so it can pass without the rule in SKILL.md.
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Write the design guidelines for Dockside, a scheduling web app for warehouse staff. Planners want a
+    dense layout on desktop computers. Floor staff use the same app on phones and on tablets held
+    sideways. It's behind sign-in and nothing is built yet. Owner is Sam. Choose everything for me,
+    including type, density, navigation and accessibility target. Keep it to about 100 lines.
+  max_turns: 25
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: no-mobile-page, type: file_exists, path: '.specs/**/*mobile*.md', exists: false }
+  - name: one-definition-of-done
+    type: regex
+    pattern: 'definition of done[\s\S]*\n#+ [^\n]*definition of done'
+    flags: i
+    match: not_contains
+    target: { source: file, path: .specs/design-guidelines.md }
+  - name: text-size-is-clear-everywhere
+    type: llm
+    focus: { source: file, path: .specs/design-guidelines.md }
+    criteria: >-
+      Look only at the sizes for body text and for secondary text (also called metadata or labels).
+      PASS if a builder can find one value for a phone and one value for a desktop with a mouse,
+      whether it is the same value for both or different values that each name their condition (a
+      width, a pointer type, or a named density mode the page defines). FAIL if two statements give
+      different sizes with nothing to say which applies where, or if phones have no size.
+  - name: navigation-is-clear-everywhere
+    type: llm
+    focus: { source: file, path: .specs/design-guidelines.md }
+    criteria: >-
+      PASS if the page says what the main navigation is on phones and what it is on wide screens, and
+      each form names the width or screen it applies to. FAIL if a sidebar, top bar, or bottom bar is
+      stated with no condition while another form is also stated.
+  - name: tablet-on-its-side-keeps-touch-sizes
+    type: llm
+    focus: { source: file, path: .specs/design-guidelines.md }
+    criteria: >-
+      A tablet held sideways is about 1024 px wide and is used by touch. PASS if the page's compact or
+      smaller control size is limited to a mouse or fine pointer (alone or together with a width), so
+      that such a tablet keeps the larger touch size. FAIL if the smaller control size depends on
+      width alone.

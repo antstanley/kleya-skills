@@ -47,7 +47,7 @@ Skip the templates in two cases:
 Read the template for the mode and follow it literally; do not reconstruct it from memory.
 
 - **R1:** [references/r1-change-vs-canonical.md](references/r1-change-vs-canonical.md)
-- **R2:** [references/r2-canonical-vs-code.md](references/r2-canonical-vs-code.md). When comparing the UI with design or mobile design guidelines, including any design-drift request, also read [references/design-drift.md](references/design-drift.md).
+- **R2:** [references/r2-canonical-vs-code.md](references/r2-canonical-vs-code.md). When comparing the UI with design guidelines, at any screen size, including any design-drift request, also read [references/design-drift.md](references/design-drift.md).
 - **R3:** [references/r3-change-vs-code.md](references/r3-change-vs-code.md)
 
 Background in spec-creator, to read with the template:
@@ -61,7 +61,7 @@ Give the written-out steps and the template's verdict block in your reply. Creat
 
 End with one concrete fix per issue, naming its anchor (path, heading, `file:line`, or field) and the edit that resolves it. The template says which remedy fits each kind of issue.
 
-Suggest and route; do not rewrite canonical pages or change specs, write missing code, or flip a status unprompted. When the user accepts a spec edit, hand it to the skill that owns the page: `development-guidelines`, `design-guidelines`, or `mobile-design-guidelines` for its own page, and `spec-creator` for everything else.
+Suggest and route; do not rewrite canonical pages or change specs, write missing code, or flip a status unprompted. When the user accepts a spec edit, hand it to the skill that owns the page: `development-guidelines` or `design-guidelines` for its own page, and `spec-creator` for everything else.
 
 ## When invoked by spec-creator
 

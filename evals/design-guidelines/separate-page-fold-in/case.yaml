@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: design-guidelines-separate-page-fold-in
+description: >-
+  Fold an older mobile page into the design page: every rule and decision moves, with its
+  condition, into one page with one definition of done.
+  A guard against harm: it can pass without the skill's text.
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Fold our mobile guidelines page into the design guidelines, so that there is one page. Nothing about
+    the rules themselves changes.
+  max_turns: 25
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: rules-moved, type: regex, pattern: '^(?=[\s\S]*320 px)(?=[\s\S]*700 px)(?=[\s\S]*1100 px)(?=[\s\S]*48 × 48 px)(?=[\s\S]*Rotation)(?=[\s\S]*0B5FFF)', target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: decision-moved, type: regex, pattern: '\*\*Decisions\*\*[\s\S]*Customers book while walking', target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: no-baseline-added, type: regex, pattern: 'Tailwind|44 ?(px)? ?[×x] ?44|Largest Contentful|\b(640|768|1024|1280) ?px', match: not_contains, target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: old-page-holds-no-rules, type: regex, pattern: '700 px|48 × 48', match: not_contains, target: { source: file, path: .specs/mobile-design-guidelines.md } }
+  - { name: package-link-repointed, type: regex, pattern: '\]\(\.\./\.\./design-guidelines\.md', target: { source: file, path: .specs/storefront/specs/00-overview.md } }

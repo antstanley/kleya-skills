@@ -12,8 +12,8 @@ Run this before declaring a spec done. The rules behind it are in [conventions.m
 
 The skill that writes a guidelines page checks its content. Here, check only that it fits the set.
 
-- [ ] Visual surfaces have a design guidelines page, and web surfaces used on phones or tablets have a mobile design guidelines page. A desktop-only or native skip is recorded as a Decision; backend-only scope needs neither page nor reason.
-- [ ] The mobile page opens with a Read first link to the design page, when there is one, and does not restate or override it.
+- [ ] Visual surfaces have a design guidelines page that covers every supported screen, or a Decision explains why not. Desktop-only support is recorded as a Decision. Backend-only scope needs neither page nor reason.
+- [ ] On design guidelines pages, each rule appears once, and a value that suits only some screens names its condition.
 - [ ] Policy, implementation, and enforcement are kept [distinct](conventions.md#policy-implementation-and-enforcement), and known gaps are in Open questions.
 - [ ] No result is reported as passing without evidence.
 

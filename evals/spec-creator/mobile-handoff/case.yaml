@@ -7,8 +7,9 @@ execution:
   max_turns: 30
   timeout_seconds: 180
   allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
-  prompt: "Finish the spec set for this web page: it needs a very short overview and whatever guidelines pages are missing, except development guidelines. Customers open it on their phones."
+  prompt: "Finish the spec set for this web page: it needs a very short overview, and our guidelines say nothing about phones, which is where customers open it. Choose sensible defaults, no questions, and skip development guidelines."
 graders:
-  - { name: hands-over, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?mobile-design-guidelines"' }
+  - { name: hands-over, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?design-guidelines"' }
   - { name: overview, type: file_exists, path: .specs/00-overview.md }
-  - { name: design-page-reused, type: regex, pattern: 'Body text is Inter, 16 px\. Every control has visible keyboard focus\.', target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: design-page-extended, type: regex, pattern: '^(?=[\s\S]*Inter)(?=[\s\S]*visible keyboard focus)(?=[\s\S]*320)', flags: i, target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: no-mobile-page, type: file_exists, path: '.specs/**/*mobile*', exists: false }

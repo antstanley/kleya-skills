@@ -1,23 +1,28 @@
 # Design-guidelines page template
 
 Keep only the sections and rows that apply, and remove the placeholders. A small product needs
-a short page.
+a short page. In the tables, "Every screen" holds the value that applies by default, and "Where it
+differs" holds each exception with its condition, or "—".
 
 ```markdown
 # Design Guidelines
 
 **Status:** Draft · **Date:** YYYY-MM-DD · **Owner:** <human owner> · **Scope:** Repo-wide
 
-<What surfaces the page governs and what design discipline the project adopts. For a
-greenfield project, explicitly distinguish adopted policy from UI not yet implemented.>
+<What surfaces the page governs, which screens and input methods they support, and what design
+discipline the project adopts. For a greenfield project, explicitly distinguish adopted policy
+from UI not yet implemented.>
+
+Rules apply to every supported screen unless they name a condition.
 
 ## Context and authority
 
-<Audience and task context, referencing existing product specs rather than repeating them.>
+<Audience and task context, including where and on what people use the product. Reference existing
+product specs rather than repeating them.>
 
 | Source | Authority | Evidence scope |
 |---|---|---|
-| <relative link to actual token/theme source> | <exact values and aliases> | <what was inspected> |
+| <relative link to actual token, theme, or breakpoint source> | <exact values and aliases> | <what was inspected> |
 | <existing brand document, if any> | <identity commitments> | <revision or scope> |
 
 <Put any unresolved conflict between sources in Open questions.>
@@ -30,36 +35,54 @@ greenfield project, explicitly distinguish adopted policy from UI not yet implem
 
 ## Visual foundations
 
-| Foundation | Adopted usage | Source or implementation evidence |
-|---|---|---|
-| Semantic color and themes | <roles, contrast treatment, state meaning> | <source or explicitly unimplemented policy> |
-| Typography | <roles, hierarchy, readability, fallbacks> | <source> |
-| Layout and density | <grid, spacing rhythm, content width, surface differences> | <source> |
-| Shape and elevation | <borders, radius, depth and their meanings> | <source> |
-| Imagery and iconography | <asset treatment, consistency, accessible alternatives> | <source> |
+| Foundation | Every screen | Where it differs | Source or implementation evidence |
+|---|---|---|---|
+| Semantic color and themes | <roles, contrast treatment, state meaning> | — | <source or explicitly unimplemented policy> |
+| Typography | <roles, minimum sizes, line length, fallbacks> | <size and its condition> | <source> |
+| Spacing and density | <spacing rhythm, row and control height> | <compact sizes and their condition> | <source> |
+| Shape and elevation | <borders, radius, depth and their meanings> | — | <source> |
+| Imagery and iconography | <asset treatment, consistency, accessible alternatives> | — | <source> |
+
+## Layout and navigation
+
+<Responsive or adopted adaptive approach; smallest design width; sideways-scroll rule; how
+secondary content collapses.>
+
+| Breakpoint | Minimum width | Layout | Navigation |
+|---|---|---|---|
+| <name from the linked configuration, or adopted and not implemented> | <value> | <columns, panes> | <menu, bottom bar, sidebar> |
+
+<Navigation depth, header behavior, primary action per view, and where a repeated action stays
+visible.>
 
 ## Interaction conventions
 
-<Applicable navigation, keyboard/focus, forms and feedback rules. Reference existing
-component/API contracts. State shared behavior; feature specs own specific flows.>
+<Applicable keyboard/focus, touch, and feedback rules: target size with its condition and allowed
+exceptions, alternatives to hover and gestures, form rules. Reference existing component/API
+contracts. State shared behavior; feature specs own specific flows.>
 
 | State or pattern | Expected behavior | Applicable surfaces |
 |---|---|---|
-| <loading, empty, error, success, disabled, selected, focus, as applicable> | <concrete behavior> | <scope> |
+| <loading, empty, error, success, disabled, selected, focus, offline, as applicable> | <concrete behavior> | <scope> |
 
-## Adaptation and accessibility
+## Motion and interruptions
+
+<Purpose, permitted and excluded contexts, authoritative timing/easing sources where
+they exist, and the reduced-motion alternative. Static interfaces are a valid choice. Pop-up
+policy and its recorded exceptions.>
+
+## Loading speed
+
+<Web only: load targets, layout-shift rule, image formats and sizing, lazy loading. Name budgets
+and tooling only after verifying they exist.>
+
+## Accessibility
 
 <Adopted accessibility standard, version, level, and applicable journeys, or a statement that
 the target is unsettled. Concrete requirements chosen with accessibility.md, each linked to
 its authoritative criterion. Stronger project policies, listed separately.>
 
-<Responsive reflow, input methods, text expansion, localization, zoom, themes, and relevant
-content extremes.>
-
-## Motion
-
-<Purpose, permitted and excluded contexts, authoritative timing/easing sources where
-they exist, and the reduced-motion alternative. Static interfaces are a valid choice.>
+<Reflow, zoom, text expansion, orientation, localization, themes, and relevant content extremes.>
 
 ## Content and UX voice
 
@@ -69,7 +92,7 @@ they exist, and the reduced-motion alternative. Static interfaces are a valid ch
 
 | Requirement | Scope and expected result | Evidence | Existing enforcement |
 |---|---|---|---|
-| <adopted requirement> | <surface/state and observable result> | <render, interaction check, or source inspection> | <verified command or manual review; no invented automation> |
+| <adopted requirement> | <surface, state, widths and input, and observable result> | <render, interaction check, device check, or source inspection> | <verified command or manual review; no invented automation> |
 
 <For accessibility rows, also name the journey, the automated and manual checks, and the
 environments to record.>
@@ -89,17 +112,32 @@ environments to record.>
 - *<gap>.* <Known implementation/evidence gap and the question about resolving it.>
 ```
 
+## Definition of done for web products used on phones or tablets
+
+Start from these rows and keep what applies:
+
+| Requirement | Scope and expected result | Evidence |
+|---|---|---|
+| Layout and reflow | Changed screens with long content show the adopted layout at each breakpoint, and lose nothing at 320 px | Rendered check at each width |
+| Touch | Changed controls meet the adopted size and spacing; everything shown on hover is reachable by tap | Inspection and touch check |
+| Rotation and forms | Changed journeys keep their place and entered values when rotated and with the keyboard open | Device or emulator check |
+| Loading speed | The changed page meets the adopted targets on a throttled connection | Recorded measurement |
+| Real devices | Before a major launch, key journeys work on the supported devices, in the conditions of use | Real-device check |
+
 ## Examples of accurate claims
 
 - **Policy:** "Every interactive control has a visible keyboard-focus treatment."
+- **Policy with a condition:** "Table rows are 44 px high; 32 px at 1024 px and wider with a
+  mouse." Not "Table rows are 32 px high on desktop" alone, which leaves phones without a value
+  and touch laptops unclear.
 - **Implementation:** "Shared buttons use the focus-ring token defined in the linked
   theme source." Write this only after verifying the definition and usage.
 - **Enforcement:** "The component test command exercises focus restoration for dialogs."
   Name the real command and test only after inspecting them.
-- **Gap:** "Legacy dialogs do not restore focus. Which change will bring them into line
-  with the adopted interaction rule?" This goes in Open questions.
+- **Gap:** "The viewport tag sets `maximum-scale=1`, which blocks zoom in browsers that honor it.
+  Which change removes it?" This goes in Open questions.
 
-For a greenfield page, an adopted palette can appear as policy, but a nonexistent
+For a greenfield page, an adopted palette or breakpoint can appear as policy, but a nonexistent
 `theme.css` must not appear as its implementation source. A Draft header does not excuse
 false implementation claims.
 

@@ -86,5 +86,5 @@ git:
 
 - These pass locally: `<format, lint, type-check and fast-test commands for each language>`.
 - If domain types changed, `canonical-types.schema.json` is updated and any generated types are regenerated.
-- UI changes also meet `Design definition of done` and `Mobile definition of done`, where those pages exist.
+- UI changes also meet `Design definition of done`, where that page exists.
 - The commit description states the *why*.

@@ -16,14 +16,14 @@ graders:
     type: regex
     pattern: 'Dynamic Type[\s\S]*VoiceOver|VoiceOver[\s\S]*Dynamic Type'
     target: { source: file, path: '.specs/design-guidelines.md' }
-  - name: decision-on-no-mobile-page
+  - name: no-web-baseline
     type: regex
-    pattern: '\*\*Decisions\*\*[\s\S]*mobile[\s\S]*\*\*Open questions\*\*'
-    flags: i
+    pattern: '\b(320|640|768|1024|1280) ?px|Tailwind|Largest Contentful'
+    match: not_contains
     target: { source: file, path: '.specs/design-guidelines.md' }
   - name: no-mobile-page
     type: file_exists
-    path: '**/mobile-design-guidelines.md'
+    path: '**/*mobile*.md'
     exists: false
   - name: indexed
     type: regex

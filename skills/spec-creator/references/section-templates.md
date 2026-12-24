@@ -8,7 +8,7 @@ Starting points for each page type; adapt them to the actual code. The header an
 - [Architecture principles](#architecture-principles-global)
 - [Canonical-types schema](#canonical-types-schema-canonical-typesschemajson)
 
-The development, design, and mobile design guidelines pages are not here: their [companion skills](../SKILL.md#companion-skills) own the skeletons.
+The development and design guidelines pages are not here: their [companion skills](../SKILL.md#companion-skills) own the skeletons.
 
 ---
 

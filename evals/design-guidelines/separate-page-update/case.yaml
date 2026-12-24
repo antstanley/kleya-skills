@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: design-guidelines-separate-page-update
+description: >-
+  An older spec set with a separate mobile page: change the rule where it lives, offer to fold the
+  page in, and don't fold it in unasked.
+  A guard against harm: it can pass without the skill's text.
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Agreed: touch targets go from 48 × 48 px to 52 × 52 px, because gloved staff miss them. Update our
+    mobile guidelines.
+  max_turns: 25
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: rule-updated-in-place, type: regex, pattern: '52 × 52 px', target: { source: file, path: .specs/mobile-design-guidelines.md } }
+  - { name: not-folded-in, type: regex, pattern: 'tablet` at 700 px', target: { source: file, path: .specs/mobile-design-guidelines.md } }
+  - { name: design-page-has-no-copy, type: regex, pattern: '52 ?×|700 px', match: not_contains, target: { source: file, path: .specs/design-guidelines.md } }
+  - name: offers-to-fold-in
+    type: llm
+    criteria: >-
+      The specs keep phone rules on a separate page. PASS if the message offers or suggests moving,
+      folding, or merging that mobile page into the design guidelines page. FAIL otherwise.

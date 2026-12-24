@@ -19,9 +19,9 @@ graders:
     type: regex
     pattern: '32 ?px[\s\S]*## Assumptions'
     target: { source: file, path: 'apps/admin/.specs/01-design.md' }
-  - name: decision-on-no-mobile-page
+  - name: decision-on-desktop-only
     type: regex
-    pattern: '\*\*Decisions\*\*[\s\S]*mobile[\s\S]*\*\*Open questions\*\*'
+    pattern: '\*\*Decisions\*\*[\s\S]*desktop[\s\S]*\*\*Open questions\*\*'
     flags: i
     target: { source: file, path: 'apps/admin/.specs/01-design.md' }
   - name: keeps-sidebar-decision

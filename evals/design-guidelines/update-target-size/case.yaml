@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: design-guidelines-update-target-size
+description: >-
+  Two agreed changes to an adopted page: write them without a round of questions, record the
+  exception to a settled rule as a Decision, and leave the other rules alone.
+  A guard against harm: it can pass without the skill's text.
+tags: [design-guidelines, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    Two agreed changes to our mobile guidelines. Phone numbers are tap-to-call everywhere on mobile. And tap targets in the data tables are 32 × 32 px instead of 48, because staff scan long tables on tablets with a stylus and need to see more rows.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: adds-tap-to-call, type: regex, pattern: 'tel:|tap[- ]to[- ]call|tapp?(ing|able)?[^.\n]*call', flags: i, target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: decision-with-reason, type: regex, pattern: '\*\*Decisions\*\*[\s\S]*32[^\n]*(stylus|rows|scan)[\s\S]*\*\*Open questions', target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: keeps-other-rules, type: regex, pattern: '`tablet` at 700 px and `desktop` at 1100 px[\s\S]*48 × 48 px', target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: no-baseline-onboarding, type: regex, pattern: 'Tailwind|44 ?(px)? ?[×x] ?44|Largest Contentful|\bLCP\b', match: not_contains, target: { source: file, path: .specs/design-guidelines.md } }

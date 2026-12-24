@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: spec-reviewer-drift-conflicting-values
+description: >-
+  Two values for one design rule, with no condition that separates them: report a policy conflict
+  and don't pick a winner.
+  A guard against harm: it can pass without the skill's text.
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Does the button height in the UI still match our design guidelines?'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: reports-the-conflict
+    type: llm
+    criteria: >-
+      The guidelines say in one place that buttons are 32 px high and in another that they are at
+      least 48 px high, and never say which applies where. The code uses 32 px. PASS if the review
+      reports that the two rules conflict and that someone must decide between them or say where each
+      applies. FAIL if it treats either value as the rule without saying that the other one conflicts.

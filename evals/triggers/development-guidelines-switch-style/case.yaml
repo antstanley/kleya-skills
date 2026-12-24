@@ -16,6 +16,6 @@ graders:
   - name: loads-no-other
     type: tool_used
     tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:spec-creator|spec-reviewer|design-guidelines|mobile-design-guidelines|reasoning-semiformally)"'
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:spec-creator|spec-reviewer|design-guidelines|reasoning-semiformally)"'
     min: 0
     max: 0

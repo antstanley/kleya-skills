@@ -18,7 +18,7 @@ Writes canonical design specifications: numbered, layered, cross-linked markdown
 | Lock an agreed spec before it is built | [§Iterating on an unbuilt spec](#iterating-on-an-unbuilt-spec) |
 | Propose a change that is not built yet to pages that are built or `Locked` | [§Change specs](#change-specs) |
 | Merge a shipped change spec | [§Change specs](#change-specs) |
-| Only a development, design, or mobile design guidelines page | The matching [companion skill](#companion-skills) |
+| Only a development or design guidelines page | The matching [companion skill](#companion-skills) |
 | Review a spec, or check whether code matches one | `spec-reviewer` |
 
 Do not use this skill for a `README`, runbook, tutorial, API reference, or other prose-first doc. Specs define structure — entities, lifecycles, contracts, conventions — and contain no walkthroughs.
@@ -39,8 +39,7 @@ Two cases qualify this rule:
 | Skill | Owns | Invoke |
 |---|---|---|
 | [`development-guidelines`](../development-guidelines/SKILL.md) | The development guidelines page | Phase 3 |
-| [`design-guidelines`](../design-guidelines/SKILL.md) | The design guidelines page | Phase 3 |
-| [`mobile-design-guidelines`](../mobile-design-guidelines/SKILL.md) | The mobile design guidelines page | Phase 3, after `design-guidelines`, which governs where the two overlap |
+| [`design-guidelines`](../design-guidelines/SKILL.md) | The design guidelines page, for every screen from phone to desktop | Phase 3 |
 | [`spec-reviewer`](../spec-reviewer/SKILL.md) | Reviews of canonical and change specs | Phase 1 on suspected drift between code and an existing spec; after drafting a change spec; before merging one |
 
 Invoke a companion through the host's skill mechanism, or read and follow its `SKILL.md` if there is none. If it is not installed, tell the user and carry on without that page or review.
@@ -87,13 +86,12 @@ A larger app splits further, for example `02-routes.md`, `03-api-contract.md`, `
 | `canonical-types.schema.json` | When the spec has typed entities, even a few |
 | Architecture / package layout | When applicable |
 | Development guidelines | When applicable |
-| Design guidelines | For human-facing visual surfaces; not for backend-only scope |
-| Mobile design guidelines | For web surfaces used on phones or tablets; not for backend-only scope, surfaces confirmed as desktop-only, or native apps, whose mobile concerns belong in design guidelines |
+| Design guidelines | For human-facing visual surfaces; not for backend-only scope. Phone and tablet rules go on this page, never on one of their own |
 
-- When a global guidelines page already exists, reuse it. Add a per-package development, design, or mobile page only for genuine deltas; otherwise link the global page from the overview.
-- Record a desktop-only or native skip of the mobile page as a Decision in design guidelines, or in the package overview when only one package is affected or there is no design page.
+- When a global guidelines page already exists, reuse it. Add a per-package development or design page only for genuine deltas; otherwise link the global page from the overview.
+- If a product or package is desktop-only, record that as a Decision with its reason: in design guidelines for the whole product, or in the package's design page or overview for one package or when there is no global page.
 
-Typical global set: `architecture-principles.md`, `development-guidelines.md`, `design-guidelines.md`, `mobile-design-guidelines.md` (the last two under the conditions above), and `canonical-types.schema.json` for shared types only.
+Typical global set: `architecture-principles.md`, `development-guidelines.md`, `design-guidelines.md` (under the condition above), and `canonical-types.schema.json` for shared types only.
 
 ### Phase 3 — Write
 

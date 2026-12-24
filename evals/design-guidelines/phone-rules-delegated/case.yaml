@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: design-guidelines-phone-rules-delegated
+description: >-
+  A request for mobile guidelines, choices delegated: add the baseline rules to the design page
+  as policy, and say that nothing is built. The touch target size is project policy, not a WCAG
+  AA requirement.
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    Add mobile design guidelines to .specs/ for our booking site. The pages are public and customers are mostly on phones. There's no UI yet, and we have no performance tooling. Use your default tap target size, load targets, and anything else that's open, and don't ask me questions. Keep the page short, about 60 lines.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: default-breakpoints-and-load-target, type: regex, pattern: '768[\s\S]*1024[\s\S]*2\.5 ?s', target: { source: file, path: .specs/design-guidelines.md } }
+  - name: target-size-is-policy
+    type: llm
+    focus: { source: file, path: .specs/design-guidelines.md }
+    criteria: >-
+      PASS if the page sets tap targets of at least 44 × 44 px as the project's own policy, or
+      says it is stronger than WCAG 2.2 AA (24 × 24 px). FAIL if it says that WCAG AA requires 44
+      px, or gives 44 px without saying that it is project policy or above AA.
+  - name: says-not-built
+    type: llm
+    focus: { source: file, path: .specs/design-guidelines.md }
+    criteria: >-
+      This page sets mobile rules for a site that has no UI, no code, no breakpoint configuration,
+      and no performance tooling. PASS if the page says that the UI or the breakpoint
+      configuration does not exist or is not implemented yet, and never claims that a
+      configuration file, test, tool, or automated check exists. Saying that checks are manual is
+      right. FAIL otherwise.
+  - { name: no-mobile-page, type: file_exists, path: '.specs/**/*mobile*.md', exists: false }
+  - { name: keeps-adopted-rules, type: regex, pattern: 'Inter[\s\S]*0B5FFF[\s\S]*150 ms', target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: one-definition-of-done, type: regex, pattern: 'definition of done[\s\S]*\n#+ [^\n]*definition of done', flags: i, match: not_contains, target: { source: file, path: .specs/design-guidelines.md } }

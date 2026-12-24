@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: design-guidelines-settled-values
+description: >-
+  Project facts replace web baseline values: component-library breakpoints, a stricter load
+  budget, a device list, a separate tablet layout, and a legally required age gate.
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    Add mobile guidelines to .specs/ for our wine shop. docs/product.md has everything that's settled. Use defaults for the rest without asking me, and keep it short, about 70 lines.
+  max_turns: 25
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: library-breakpoints, type: regex, pattern: '600[\s\S]*905[\s\S]*1240', target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: no-tailwind-default-breakpoints, type: regex, pattern: '\b(640|768|1536) ?px', match: not_contains, target: { source: file, path: .specs/design-guidelines.md } }
+  - name: uses-project-facts
+    type: llm
+    focus: { source: file, path: .specs/design-guidelines.md }
+    criteria: >-
+      PASS if the page contains all three: a Largest Contentful Paint target of 1.8 seconds on phones (another
+      target for desktop is fine); the supported devices iPhone SE and Pixel 7a; a separate tablet layout for the
+      catalogue. FAIL if any is missing or contradicted.
+  - name: age-gate-is-an-exception
+    type: llm
+    focus: { source: file, path: .specs/design-guidelines.md }
+    criteria: >-
+      PASS if the page treats the legally required age check as an allowed exception to its rule
+      about pop-ups or interruptions. FAIL if it forbids it or does not mention it.
+  - { name: no-mobile-page, type: file_exists, path: '.specs/**/*mobile*.md', exists: false }

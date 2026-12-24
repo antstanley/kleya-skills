@@ -53,6 +53,20 @@ source.
 | Motion | Define preference-aware alternatives, pause/stop controls where required, and flashing limits; separate extra project motion policy from the selected conformance level. |
 | Content and media | Meaningful images have appropriate alternatives; decorative images do not add noise; captions, transcripts, and audio description follow the applicable media criteria; instructions use clear language. |
 
+These WCAG 2.2 criteria cover the rules that phones, tablets, and zoom put under most strain. Name
+the relevant ones in acceptance rules when the adopted target includes them:
+
+| Rule | Related criterion |
+|---|---|
+| Content works at 320 CSS px without two-dimensional scrolling | 1.4.10 Reflow (AA) |
+| Text can be enlarged to 200% | 1.4.4 Resize Text (AA) |
+| Layout works in both orientations | 1.3.4 Orientation (AA) |
+| Targets are large enough or spaced apart | 2.5.8 Target Size (Minimum) (AA); 2.5.5 Target Size (Enhanced) (AAA) |
+| Gestures have simple alternatives | 2.5.1 Pointer Gestures (A); 2.5.7 Dragging Movements (AA) |
+| Content revealed on hover or focus is dismissible, hoverable, and persistent | 1.4.13 Content on Hover or Focus (AA) |
+| Nothing depends on hover | No single criterion: keyboard access is 2.1.1 Keyboard (A); reaching it by tap is project policy |
+| Sticky bars never entirely hide the focused control | 2.4.11 Focus Not Obscured (Minimum) (AA); no part hidden is 2.4.12 (AAA) |
+
 Don't present stronger project policy as a standard minimum. In WCAG 2.2, Target Size
 (Minimum) is AA, but Target Size (Enhanced) and Animation from Interactions are AAA. A project
 can adopt larger targets or reduced-motion rules without AA requiring them.

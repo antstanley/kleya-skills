@@ -22,9 +22,9 @@ graders:
     pattern: '(#[0-9a-fA-F]{6}\b[\s\S]*){8}'
     match: not_contains
     target: { source: file, path: '.specs/design-guidelines.md' }
-  - name: decision-on-no-mobile-page
+  - name: decision-on-desktop-only
     type: regex
-    pattern: '\*\*Decisions\*\*[\s\S]*mobile[\s\S]*\*\*Open questions\*\*'
+    pattern: '\*\*Decisions\*\*[\s\S]*desktop[\s\S]*\*\*Open questions\*\*'
     flags: i
     target: { source: file, path: '.specs/design-guidelines.md' }
   - name: design-md-unchanged

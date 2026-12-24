@@ -92,7 +92,7 @@ DIVERGENCES:
 
 ## Guidelines and visual claims
 
-On development, design, and mobile design guidelines pages, classify each claim before Step 2:
+On development and design guidelines pages, classify each claim before Step 2:
 
 - **Adopted policy:** resolve it to the authoritative guideline and its scope or decision, not to a same-named code symbol. Record `POLICY CONFIRMED`; this is not evidence that the implementation complies. Conflicting or unconfirmed policy is a policy conflict in Step 6.
 - **Implementation:** resolve it to source as usual, extended to token/theme files, styles, component variants, assets, rendered states, and interaction evidence as needed.

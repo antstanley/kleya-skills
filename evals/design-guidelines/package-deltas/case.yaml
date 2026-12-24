@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: design-guidelines-package-deltas
+description: >-
+  Two agreed package differences: a thin storefront page for the booking bar, and the
+  desktop-only admin package recorded in its own overview. The global page stays as it is.
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    Two agreed differences from our mobile guidelines: the storefront package has a persistent Add to cart bar at the bottom of product pages, because those pages are long, and the admin package is desktop-only, because staff only use it at a desk. Record both in the specs.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: storefront-delta-created, type: file_exists, path: '.specs/storefront/specs/02-design.md' }
+  - { name: delta-reads-global-first, type: regex, pattern: 'Read first[\s\S]*\]\(\.\./\.\./design-guidelines\.md[\s\S]*add[- ]to[- ]cart', flags: i, target: { source: file, path: .specs/storefront/specs/02-design.md } }
+  - { name: admin-decision, type: regex, pattern: '\*\*Decisions\*\*[\s\S]*desktop[\s\S]*\*\*Open questions', flags: i, target: { source: file, path: .specs/admin/specs/00-overview.md } }
+  - { name: global-page-stays-independent, type: regex, pattern: 'storefront|admin|add to cart', match: not_contains, flags: i, target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: delta-in-package-overview, type: regex, pattern: '02-design\.md', target: { source: file, path: .specs/storefront/specs/00-overview.md } }

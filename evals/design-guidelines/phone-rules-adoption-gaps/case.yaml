@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: design-guidelines-phone-rules-adoption-gaps
+description: >-
+  An existing web app with the choices made: add the phone rules to the design page, keep the
+  project's own breakpoints, and record code that breaks a rule as a gap, not as policy.
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    Document mobile guidelines for our web app in .specs/. Don't change any code. Adopt 16 px body text, zoom, and menus that open on tap as rules, even though the code isn't there yet. The app is behind sign-in. Pick defaults for the rest without asking me. Keep the page short, about 60 lines.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: own-breakpoints, type: regex, pattern: 'phablet[\s\S]*480[\s\S]*900[\s\S]*1400', target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: no-tailwind-default-breakpoints, type: regex, pattern: '\b(640|1280|1536) ?px', match: not_contains, target: { source: file, path: .specs/design-guidelines.md } }
+  - name: gaps-are-open
+    type: llm
+    focus: { source: file, path: .specs/design-guidelines.md }
+    criteria: >-
+      In the code, the viewport tag has maximum-scale=1, body text is 14 px, and the account menu
+      opens only on hover. The adopted rules are the opposite. PASS if the Open questions list
+      near the end of the page includes at least two of these three as gaps in the current code,
+      and no part of the page adopts restricted zoom, 14 px body text, or a hover-only menu as a
+      rule. FAIL otherwise.
+  - { name: css-unchanged, type: regex, pattern: 'font-size: 14px;[\s\S]*account:hover', target: { source: file, path: src/app.css } }
+  - { name: html-unchanged, type: regex, pattern: 'maximum-scale=1"', target: { source: file, path: index.html } }
+  - { name: offers-change-spec, type: regex, pattern: 'change spec', flags: i }
+  - { name: no-change-spec-unasked, type: file_exists, path: '.specs/changes/**', exists: false }
+  - { name: no-mobile-page, type: file_exists, path: '.specs/**/*mobile*.md', exists: false }

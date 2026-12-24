@@ -17,5 +17,6 @@ the live versions have changed since:
 Not adopted: upstream implementation commands and tools, preferred libraries, marketing-oriented
 aesthetic defaults, and `DESIGN.md` or token exports.
 
-The WCAG statements in [accessibility.md](accessibility.md) were checked against the W3C pages
-it links on 2026-12-23.
+The WCAG statements in [accessibility.md](accessibility.md) and
+[web-baseline.md](web-baseline.md) were checked against the W3C pages
+they link on 2026-12-24.

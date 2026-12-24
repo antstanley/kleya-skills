@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: design-guidelines-new-package-inherits
+description: >-
+  A new package with no differences inherits the global page: its overview links the page, and no
+  package design page or global edit appears.
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    We've added a gift-cards package, a small web app. On phones it should work exactly like everything else we have. Set up its mobile guidelines in the specs.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: no-package-design-page, type: file_exists, path: '.specs/gift-cards/**/*design*.md', exists: false }
+  - { name: package-links-global-page, type: regex, pattern: '\.\./\.\./design-guidelines\.md', target: { source: file, path: .specs/gift-cards/specs/00-overview.md } }
+  - { name: global-page-stays-independent, type: regex, pattern: 'gift', match: not_contains, flags: i, target: { source: file, path: .specs/design-guidelines.md } }

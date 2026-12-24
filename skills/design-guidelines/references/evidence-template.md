@@ -22,6 +22,7 @@ Labels describe single observations. They don't replace spec-reviewer verdicts, 
 - An automated scan doesn't prove keyboard activation or screen-reader announcements, and
   doesn't establish accessibility on its own.
 - DOM or accessibility-tree inspection doesn't prove screen-reader behavior.
+- Browser device emulation is not a real-device result. Say which one each observation came from.
 - One journey, a sample, or a component library doesn't establish site-wide conformance.
 
 ## Where the record goes
@@ -34,8 +35,8 @@ never overwrite historical results. Link the record from its task or review, if 
 
 ## Filling it in
 
-- Resolve the global design guidelines, mobile design guidelines when present, and applicable
-  package deltas before selecting checks. Link each row to its exact requirement.
+- Resolve the global design guidelines, any separate mobile page the specs still have, and
+  applicable package deltas before selecting checks. Link each row to its exact requirement.
 - Use separate rows for source inspection, rendered appearance, keyboard interaction, and
   assistive-technology results when they prove different things. Refer to shared environments
   by ID.

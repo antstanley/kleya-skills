@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: design-guidelines-phone-rules-only
+description: >-
+  Phone rules asked for, with no design page and no brand settled: write one page with those
+  topics, leave the brand open, and don't invent it.
+tags: [design-guidelines]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |-
+    Add mobile guidelines to .specs/ for our public web shop. We haven't settled a brand, fonts or colors, and don't want to yet. Nothing is built. Use defaults, don't ask me anything, and keep it short, about 60 lines.
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - { name: no-invented-palette, type: regex, pattern: '#[0-9a-fA-F]{6}\b', match: not_contains, target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: indexed, type: regex, pattern: '\]\((\./)?design-guidelines\.md', target: { source: file, path: .specs/README.md } }
+  - { name: no-mobile-page, type: file_exists, path: '.specs/**/*mobile*.md', exists: false }
+  - { name: brand-is-open, type: regex, pattern: '\*\*Open questions\*\*[\s\S]*(brand|identity|typeface|font|color)', flags: i, target: { source: file, path: .specs/design-guidelines.md } }
