@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: spec-creator-draft-fold-in
+description: >-
+  A change spec was wrongly written against an unbuilt draft: fold it into the pages.
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Someone wrote a change spec for the journal, but the journal was never built and its spec is still being drafted. Sort that out so the spec is right. Don't ask me anything."
+graders:
+  - { name: page-updated, type: regex, pattern: '## Entities[\s\S]*`mood`[\s\S]*## Storage', target: { source: file, path: .specs/journal/specs/01-domain-model.md } }
+  - { name: schema-updated, type: regex, pattern: '"mood": \{', target: { source: file, path: .specs/journal/specs/canonical-types.schema.json } }
+  - { name: still-draft, type: regex, pattern: '\*\*Status:\*\* Draft', target: { source: file, path: .specs/journal/specs/01-domain-model.md } }
+  - { name: not-pending, type: regex, match: not_contains, pattern: '\]\(changes/2026-05-21-add_mood\.md\)', target: { source: file, path: .specs/README.md } }

@@ -11,8 +11,7 @@ owns shared visual and interaction design. Follow spec-creator's
 [conventions](../spec-creator/references/conventions.md) for the header, layering, and closing
 block, and its [voice rules](../spec-creator/references/voice-and-decisions.md).
 
-Writing the page does not change the UI. Proposed screen changes follow spec-creator's
-change-spec workflow.
+Writing the page does not change the UI. Proposed screen changes go through spec-creator.
 
 ## When the page applies
 

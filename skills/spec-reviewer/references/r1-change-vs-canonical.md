@@ -4,6 +4,8 @@ Use to check one change spec (under `.specs/changes/`) against the canonical pag
 
 Do every step in order. Write out each step's result before starting the next; do not summarize or skip.
 
+**No baseline.** A change spec needs pages that are built or `Locked`. If every page it targets is a `Draft` for something that has no code yet, do not run the procedure and give no verdict: report that there is no agreed version to change, and suggest that spec-creator fold the change into the pages and delete the change spec.
+
 ## Procedure
 
 **Step 1: State premises.**

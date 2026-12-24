@@ -4,7 +4,7 @@ Use to check a canonical spec page against the code it describes, in both direct
 
 Do every step in order. Write out each step's result before starting the next; do not summarize or skip. If the page is a guidelines page, or a claim is about rendered appearance or interaction, read [Guidelines and visual claims](#guidelines-and-visual-claims) before Step 1.
 
-**Unbuilt specs.** A spec set for something new may say in its overview that no code exists yet. If you find no code either, there is nothing to compare: report "not built yet", give no verdict, and stop. If some code exists, run the procedure, and treat each MISSING claim as work still to do instead of drift; its remedy is to build it and to update the overview.
+**Unbuilt specs.** A spec set for something new may say in its overview that no code exists yet. If you find no code either, there is nothing to compare: report "not built yet", give no verdict, and stop. If some code exists, run the procedure, and treat each MISSING claim as work still to do instead of drift; its remedy is to build it and to update the overview, not to draft a change spec.
 
 ## Procedure
 

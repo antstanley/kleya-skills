@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: spec-creator-draft-settles-question
+description: >-
+  An answered open question in an unbuilt draft becomes a Decision there.
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "We've decided the journal won't sync between devices in this version, because entries are private. Capture that."
+graders:
+  - { name: no-change-spec, type: file_exists, path: '.specs/changes/**', exists: false }
+  - { name: is-a-decision, type: regex, pattern: '\*\*Decisions\*\*[\s\S]*sync[\s\S]*\*\*Open questions\*\*', flags: i, target: { source: file, path: .specs/journal/specs/00-overview.md } }
+  - { name: question-gone, type: regex, match: not_contains, pattern: '\*\*Open questions\*\*[\s\S]*Do entries sync', target: { source: file, path: .specs/journal/specs/00-overview.md } }

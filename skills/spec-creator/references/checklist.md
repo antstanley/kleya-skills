@@ -1,6 +1,6 @@
 # Pre-handoff checklist
 
-Run this before declaring a spec done. The rules behind it are in [conventions.md](conventions.md). It does not apply to records in `.specs/reviews/`. For a **change spec**, use [§Change specs](#change-specs) in place of the Branch reality, File structure, Headers, Layered structure, and Schema sidecar sections; the others still apply. For a spec with **no code yet**, read "exists" and "has" as "is intended", and check that the overview says no code exists.
+Run this before declaring a spec done. The rules behind it are in [conventions.md](conventions.md). It does not apply to records in `.specs/reviews/`. For a **change spec**, use [§Change specs](#change-specs) in place of the Branch reality, File structure, Headers, Layered structure, and Schema sidecar sections; the others still apply. For a spec with **no code yet**, read "exists" and "has" as "is intended", and check that the overview says no code exists. While it is still a `Draft`, also check that no change spec targets it.
 
 ## Branch reality
 
@@ -26,7 +26,7 @@ The skill that writes a guidelines page checks its content. Here, check only tha
 ## Headers
 
 - [ ] Every page opens with `**Status:** … · **Date:** YYYY-MM-DD · **Owner:** …`.
-- [ ] Status is `Draft`, `Implemented`, or `Deprecated`.
+- [ ] Status is `Draft`, `Locked`, `Implemented`, or `Deprecated`.
 - [ ] Date is the last meaningful revision: today for new or changed pages.
 - [ ] Global specs, and per-package pages that shadow one, add `· **Scope:** …`.
 
@@ -71,6 +71,7 @@ The skill that writes a guidelines page checks its content. Here, check only tha
 
 See [`change-specs.md`](change-specs.md).
 
+- [ ] At least one page it touches is built or `Locked`.
 - [ ] The file is one markdown document at `.specs/changes/YYYY-MM-DD-short_snake_case_title.md`.
 - [ ] The header is `**Status:** … · **Date:** … · **Owner:** … · **Target:** …`, with Status `Proposed`, `Accepted`, `Implemented`, or `Merged`.
 - [ ] `Affected spec pages` lists every canonical page the change touches, with links that resolve from `.specs/changes/`.

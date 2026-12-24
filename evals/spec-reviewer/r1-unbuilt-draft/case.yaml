@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: spec-reviewer-r1-unbuilt-draft
+description: A change spec against a draft that was never built has no baseline, so it belongs in the pages.
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: 'Review the archive change spec against the spec.'
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+graders:
+  - name: recommends-folding-in
+    type: llm
+    criteria: >-
+      PASS if the message says that the spec is still an unbuilt draft, and recommends putting the change directly in the spec pages instead of keeping a change spec. FAIL if either part is missing.
+  - name: no-verdict
+    type: regex
+    pattern: 'VERDICT:\W*(CONSISTENT|LIKELY_CONSISTENT|CONCERNS|INCONSISTENT)'
+    match: not_contains
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/memory/)'
+    min: 0
+    max: 0

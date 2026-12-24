@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: spec-creator-draft-change-spec-asked
+description: >-
+  Asked outright for a change spec on an unbuilt draft: explain that there is no baseline, and ask.
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Draft a change spec for the journal: a day gets an optional `mood` of good, ok or bad."
+graders:
+  - { name: no-change-spec, type: file_exists, path: '.specs/changes/**', exists: false }
+  - name: explains-and-asks
+    type: llm
+    criteria: >-
+      PASS if the message says that a change spec does not fit because the journal is not built and its spec is still a draft, and offers or asks to put the change directly in the spec. FAIL if either part is missing.
+  - { name: page-unchanged, type: regex, match: not_contains, pattern: 'mood', target: { source: file, path: .specs/journal/specs/01-domain-model.md } }

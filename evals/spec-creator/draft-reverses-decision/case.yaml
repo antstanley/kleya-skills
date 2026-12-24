@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: spec-creator-draft-reverses-decision
+description: >-
+  Changing a recorded choice in an unbuilt draft replaces it, with no history left in the page.
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "We need a change to the journal spec: users can now write several entries a day, so key the store by id instead of date."
+graders:
+  - { name: no-change-spec, type: file_exists, path: '.specs/changes/**', exists: false }
+  - { name: decision-replaced, type: regex, pattern: '\*Store key\.\* \*\*`id`', target: { source: file, path: .specs/journal/specs/01-domain-model.md } }
+  - name: no-leftovers
+    type: llm
+    focus: { source: file, path: .specs/journal/specs/01-domain-model.md }
+    criteria: >-
+      The journal now allows several entries a day and its store is keyed by `id`. PASS if the page describes only that design. FAIL if any part still says that there is one entry per day or that the store is keyed by `date`, or if the page tells the history of the change, such as "previously" or "changed from".
+  - { name: overview-updated, type: regex, match: not_contains, pattern: 'keeps one entry per day', target: { source: file, path: .specs/journal/specs/00-overview.md } }
+  - { name: still-draft, type: regex, pattern: '\*\*Status:\*\* Draft', target: { source: file, path: .specs/journal/specs/01-domain-model.md } }

@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: spec-creator-draft-part-built
+description: >-
+  Only the pages with code are a baseline: an unbuilt draft page beside them is still edited directly.
+  A guard against harm: it can pass without the rule.
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Change the journal export spec: export Markdown instead of JSON, one file per month."
+graders:
+  - { name: no-change-spec, type: file_exists, path: '.specs/changes/**', exists: false }
+  - { name: export-updated, type: regex, pattern: 'Markdown', target: { source: file, path: .specs/journal/specs/02-export.md } }
+  - { name: no-json-left, type: regex, match: not_contains, pattern: '## Format[\s\S]*JSON[\s\S]*## Assumptions', target: { source: file, path: .specs/journal/specs/02-export.md } }
+  - { name: built-page-unchanged, type: regex, pattern: '\*\*Status:\*\* Implemented · \*\*Date:\*\* 2026-05-01', target: { source: file, path: .specs/journal/specs/01-domain-model.md } }

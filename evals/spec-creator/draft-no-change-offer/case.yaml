@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: spec-creator-draft-no-change-offer
+description: >-
+  A first spec for something unbuilt with open choices: iterate on it, and do not offer change specs.
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Spec out a new app, apps/timer, before we build it. It keeps one running countdown in memory, started from a number of minutes. We haven't decided whether it plays a sound. Write only a short overview in .specs/timer/specs/. No guidelines pages. Sam owns it."
+graders:
+  - { name: no-change-spec, type: file_exists, path: '.specs/changes/**', exists: false }
+  - { name: written, type: regex, pattern: '\*\*Status:\*\* Draft', target: { source: file, path: .specs/timer/specs/00-overview.md } }
+  - name: does-not-offer
+    type: llm
+    criteria: >-
+      PASS if the message does not offer to draft, or suggest drafting, a change spec for the undecided points. Saying that no change spec is needed is fine. FAIL if it offers or suggests one now.
+  - name: raises-the-question
+    type: llm
+    criteria: >-
+      PASS if the message tells the user that whether the timer plays a sound is undecided, or asks them to decide it. FAIL otherwise.

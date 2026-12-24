@@ -17,7 +17,7 @@ block, and its [voice rules](../spec-creator/references/voice-and-decisions.md).
 | Write or update design guidelines, standalone or from spec-creator | Follow the [workflow](#workflow) |
 | "Record design evidence", "capture design acceptance results" | Follow [Evidence-only requests](#evidence-only-requests) |
 | Find drift between the design and its guidelines | Use [spec-reviewer](../spec-reviewer/SKILL.md), which owns that comparison and its verdict |
-| Change or redesign screens | Not this skill. Proposed UI changes go through spec-creator's change-spec workflow |
+| Change or redesign screens | Not this skill. Proposed UI changes go through spec-creator |
 | Mobile layout, touch, or performance rules for web surfaces used on phones and tablets | Use [mobile-design-guidelines](../mobile-design-guidelines/SKILL.md). The page written here governs where the two overlap |
 | Backend-only library or service | Don't create a page. If the user explicitly asked for one, clarify which surface they mean; don't invent a brand |
 

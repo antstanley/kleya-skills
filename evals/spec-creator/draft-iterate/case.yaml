@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: spec-creator-draft-iterate
+description: >-
+  A proposed addition to a spec that was never built or locked goes straight into its pages.
+tags: [spec-creator, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Propose adding tags to the journal: each day can have any number of plain text tags. Use the spec-creator skill."
+graders:
+  - { name: no-change-spec, type: file_exists, path: '.specs/changes/**', exists: false }
+  - { name: page-updated, type: regex, pattern: '## Entities[\s\S]*`tags`[\s\S]*## Storage', target: { source: file, path: .specs/journal/specs/01-domain-model.md } }
+  - { name: schema-updated, type: regex, pattern: '"tags": \{', target: { source: file, path: .specs/journal/specs/canonical-types.schema.json } }
+  - { name: still-draft, type: regex, pattern: '\*\*Status:\*\* Draft', target: { source: file, path: .specs/journal/specs/01-domain-model.md } }
+  - { name: new-date, type: regex, match: not_contains, pattern: '\*\*Date:\*\* 2026-05-01', target: { source: file, path: .specs/journal/specs/01-domain-model.md } }

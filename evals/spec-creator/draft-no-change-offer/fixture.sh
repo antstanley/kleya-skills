@@ -1,0 +1,2 @@
+. "$(dirname "${BASH_SOURCE[0]}")/../_fixtures/journal.sh"
+editor_repo

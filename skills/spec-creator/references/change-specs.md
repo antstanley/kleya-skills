@@ -1,17 +1,17 @@
 # Change specs
 
-How to write and merge a change spec: a single document proposing a delta that does not exist in the code yet. Assumes the canonical [conventions](conventions.md).
+How to write and merge a change spec: a single document proposing a delta to pages that are built or `Locked`. An unbuilt `Draft` never gets one: [edit it directly](../SKILL.md#iterating-on-an-unbuilt-spec). Assumes the canonical [conventions](conventions.md).
 
 ## How a change spec differs from a canonical spec
 
 | Aspect | Canonical spec | Change spec |
 |---|---|---|
-| Subject | What exists now | What will change |
+| Subject | What exists now, or the agreed target | What will change |
 | Shape | Directory of pages plus a schema sidecar | One markdown document, schema fragment inline |
 | Voice | Present ("the editor exposes…") | Future or imperative ("the editor will expose…", "add…"), except inside `Proposed changes` blocks, which use canonical present-tense voice |
 | Location | `.specs/`, `.specs/<package>/specs/`, or co-located | `.specs/changes/`; `.specs/changes/merged/` once merged |
 | Naming | `NN-name.md` or `name.md`, kebab-case | `YYYY-MM-DD-short_snake_case_title.md` |
-| Status | `Draft` → `Implemented` → `Deprecated` | `Proposed` → `Accepted` → `Implemented` → `Merged` |
+| Status | `Draft` → `Locked` (optional, before building) → `Implemented` → `Deprecated` | `Proposed` → `Accepted` → `Implemented` → `Merged` |
 | Unbuilt behaviour | Only in the closing block | Throughout the body |
 
 - The filename date is the day the change spec was first drafted. It never changes.
@@ -30,7 +30,7 @@ Delete a rejected change spec; version control keeps the record.
 
 ## Writing a change spec
 
-1. **Read the base.** Read every canonical page the change touches, end to end, and the canonical schema. If no canonical spec covers the target, there is nothing for the change to be a delta to: write nothing, tell the user, and ask whether to write the canonical spec first.
+1. **Read the base.** Read every canonical page the change touches, end to end, and the canonical schema. If no canonical spec covers the target, there is nothing for the change to be a delta to: write nothing, tell the user, and ask whether to write the canonical spec first. If every page it touches is an unbuilt `Draft`, stop: this is not a change spec.
 2. **Fill in the [document structure](#document-structure).** Point at canonical sections by path and heading; do not reproduce the surrounding content.
 3. **State the design plainly.** Undecided parts go in Open questions, not in the body as hedged sentences.
 4. **Index it** in the **Change specs** section of `.specs/README.md`: a list of pending change specs, plus a pointer to `.specs/changes/merged/` for history. Add the section if it is missing.

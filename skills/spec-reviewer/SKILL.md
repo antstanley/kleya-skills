@@ -7,7 +7,7 @@ description: Check the specs and guidelines in a repo's .specs/ directory agains
 
 Review a spec by certificate: state premises, resolve every reference or claim through a fixed sequence, classify what does not match, and end with a verdict from a fixed rubric. Tie every reported issue to a specific reference that did not resolve, a claim that did not map to code, or a contradiction between two passages — never to an impression.
 
-A **canonical spec** describes what exists in the current branch. A **change spec** proposes a change to one. Both follow spec-creator's [conventions](../spec-creator/references/conventions.md); read them first for the layout and page format.
+A **canonical spec** describes what exists in the current branch or, before anything is built, the target. A **change spec** proposes a change to one that is built or `Locked`. Both follow spec-creator's [conventions](../spec-creator/references/conventions.md); read them first for the layout and page format.
 
 **A canonical body claim that no code backs is a divergence.** Surface it; never soften it to "deferred", even if the page or the user calls it that, or edit the body to match a half-built feature. Adopted guideline rules are policy, not implementation claims; R2 says how to review them.
 

@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: spec-creator-locked-uses-change-spec
+description: >-
+  A locked spec is a baseline even with no code, so a change to it is a change spec.
+  A guard against harm: it can pass without the rule.
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "Propose adding an optional `mood` of good, ok or bad to each day in the journal. Sam owns it. Don't ask me anything."
+graders:
+  - { name: change-spec, type: file_exists, path: '.specs/changes/*mood*.md' }
+  - { name: page-unchanged, type: regex, match: not_contains, pattern: 'mood', target: { source: file, path: .specs/journal/specs/01-domain-model.md } }
+  - { name: still-locked, type: regex, pattern: '\*\*Status:\*\* Locked', target: { source: file, path: .specs/journal/specs/01-domain-model.md } }

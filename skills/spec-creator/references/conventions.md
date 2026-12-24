@@ -53,7 +53,8 @@ Every markdown spec page opens with:
 ```
 
 - **Status**:
-  - `Draft`: the owner has not confirmed the page yet, or it describes something not built yet. New pages start here.
+  - `Draft`: the owner has not confirmed the page yet. New pages start here. While nothing it describes is built, change it by editing it, not with a change spec.
+  - `Locked`: the owner has agreed the page, but it is not built yet. Only the owner locks or reopens a page. From here on, changes go through a change spec.
   - `Implemented`: the owner has confirmed the page and its implementation claims match the branch. An adopted guidelines page can be `Implemented` with known conformance gaps in Open questions.
   - `Deprecated`: the page no longer applies.
 - **Date**: the last meaningful revision; today for new pages.

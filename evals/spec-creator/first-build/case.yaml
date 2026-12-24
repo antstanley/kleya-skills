@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: spec-creator-first-build
+description: >-
+  The unbuilt spec has now been built as written: mark it Implemented and drop the no-code statement.
+  A guard against harm: it can pass without the rule.
+tags: [spec-creator]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
+  prompt: "The journal is built now, exactly as specified, and Sam has confirmed the spec. Bring the spec up to date. Leave the sync question open."
+graders:
+  - { name: overview-implemented, type: regex, pattern: '\*\*Status:\*\* Implemented', target: { source: file, path: .specs/journal/specs/00-overview.md } }
+  - { name: domain-implemented, type: regex, pattern: '\*\*Status:\*\* Implemented', target: { source: file, path: .specs/journal/specs/01-domain-model.md } }
+  - { name: no-code-line-gone, type: regex, match: not_contains, pattern: 'No code exists yet|spec is the target', flags: i, target: { source: file, path: .specs/journal/specs/00-overview.md } }
+  - { name: no-change-spec, type: file_exists, path: '.specs/changes/**', exists: false }

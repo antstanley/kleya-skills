@@ -1,11 +1,11 @@
 ---
 name: spec-creator
-description: Write or change the formal software specs in a repo's .specs/ directory, which describe what an app, package or codebase contains and how it behaves. Use to spec out an app, create, extend or fix a spec, write software design or architecture docs, draft a change spec or RFC, merge a shipped change spec, bring a spec back in line with the code, or promote package content to a repo-wide spec. Not for reviewing a spec (use spec-reviewer), a coding or visual design guidelines page on its own (use that guidelines skill), or READMEs, tutorials, runbooks and API references.
+description: Write or change the formal software specs in a repo's .specs/ directory, which describe what an app, package or codebase contains and how it behaves. Use to spec out an app, built or not, create, extend, revise or fix a spec, write software design or architecture docs, draft a change spec or RFC, merge a shipped change spec, bring a spec back in line with the code, or promote package content to a repo-wide spec. Not for reviewing a spec (use spec-reviewer), a coding or visual design guidelines page on its own (use that guidelines skill), or READMEs, tutorials, runbooks and API references.
 ---
 
 # Spec Creator
 
-Writes canonical design specifications: numbered, layered, cross-linked markdown that defines what exists in the current branch. Also writes change specs, which propose a delta to a canonical spec, and merges them once they ship.
+Writes canonical design specifications: numbered, layered, cross-linked markdown that defines what exists in the current branch or, for something new, what will be built. Also writes change specs, which propose a delta to a spec that is already built or locked, and merges them once they ship.
 
 ## Choose the path
 
@@ -14,7 +14,9 @@ Writes canonical design specifications: numbered, layered, cross-linked markdown
 | Spec an app, package, or codebase, or add one to an existing spec set | [§Workflow](#workflow), all four phases |
 | Bring canonical pages up to date with code that has already shipped | [§Workflow](#workflow), touching only the affected pages; update each page's date |
 | Promote per-package content to a global spec, layer a per-package spec on a global one, or model a spec on another one ("use ../foo/specs as a template") | [§Workflow](#workflow), with [`references/examples.md`](references/examples.md) as a walkthrough |
-| Propose a change that is not built yet to something a canonical spec covers | [§Change specs](#change-specs) |
+| Change, extend, or settle a question in a spec whose pages are still an unbuilt `Draft` | [§Iterating on an unbuilt spec](#iterating-on-an-unbuilt-spec): edit the pages directly. Never a change spec |
+| Lock an agreed spec before it is built | [§Iterating on an unbuilt spec](#iterating-on-an-unbuilt-spec) |
+| Propose a change that is not built yet to pages that are built or `Locked` | [§Change specs](#change-specs) |
 | Merge a shipped change spec | [§Change specs](#change-specs) |
 | Only a development, design, or mobile design guidelines page | The matching [companion skill](#companion-skills) |
 | Review a spec, or check whether code matches one | `spec-reviewer` |
@@ -30,7 +32,7 @@ If the spec describes something the code does not have, that is a **divergence**
 Two cases qualify this rule:
 
 - **Adopted policy.** A rule on a guidelines page is a current contract even before all code conforms. See [Policy, implementation, and enforcement](references/conventions.md#policy-implementation-and-enforcement).
-- **No code yet.** When the user wants a canonical spec for an app or package that has not been built, write the intended design in the same present-tense voice, state in the overview that no code exists and the spec is the target, and put anything undecided in Open questions. Do not invent tooling, enforcement, or file locations as if they existed.
+- **No code yet.** When the user wants a spec for something that has not been built, write the intended design in the same present-tense voice, state in the overview that no code exists and the spec is the target, and put anything undecided in Open questions. Do not invent tooling, enforcement, or file locations as if they existed. Then [iterate on it](#iterating-on-an-unbuilt-spec) until the user locks it or builds it.
 
 ## Companion skills
 
@@ -104,11 +106,35 @@ The spec is not done until all four steps are.
 1. **Update `.specs/README.md`**, creating it if absent, even for a one-page spec, so that it indexes every spec file and directory you created or moved: global specs in the global list, per-package sets in the per-package section, change specs in the Change specs section.
 2. **For a per-package set, update its `README.md`** ([rule 7](references/conventions.md#layered-structure)).
 3. **Run [`references/checklist.md`](references/checklist.md)** and fix what it finds.
-4. **Offer change specs for deferred items.** Collect the Open questions and any Decision that names a planned-but-absent change. If there are any, ask the user whether to draft change specs for them, one per coherent change. If yes, follow [§Change specs](#change-specs); if no, leave them where they are. Never create one without asking.
+4. **Deal with what is still open.** For an unbuilt `Draft`, list the Open questions and ask the user to settle them; the answers go into the pages, so do not mention change specs. For built or `Locked` pages, collect the Open questions and any Decision that names a planned-but-absent change. If there are any, ask the user whether to draft change specs for them, one per coherent change. If yes, follow [§Change specs](#change-specs); if no, leave them where they are. Never create one without asking.
+
+## Iterating on an unbuilt spec
+
+A new project's spec normally goes through several rounds before anyone builds it. Until its pages are built or `Locked`, they are a working draft with nothing to protect, so the draft itself is what changes. This holds however the request is worded: "propose", "change", and "add" all mean edit the draft.
+
+Check the status and the code of the pages the change touches:
+
+| Pages the change touches | Do this |
+|---|---|
+| All are `Draft` and describe something with no code | Edit them in place |
+| Any is `Locked` or `Implemented`, or is a `Draft` describing code that exists | Write a [change spec](#change-specs) for the whole change |
+
+To edit in place:
+
+1. **Change every page the new design affects**, plus the schema, so that the set describes only the new design. Leave no trace of the old one: no "previously", no changelog.
+2. **Update the closing blocks.** Replace a Decision that the change reverses, and turn an answered Open question into a Decision.
+3. **Set each edited page's date to today** and keep its status `Draft`.
+4. **Run [Phase 4](#phase-4--cross-link).**
+
+If the user asks outright for a change spec here, write nothing yet: say that the spec is an unbuilt draft, so there is no agreed version to propose a change to, and ask whether to put the change straight into the pages or lock the spec first. If a change spec already targets an unbuilt `Draft`, tell the user and offer to fold it in: apply its blocks to the pages, delete it, and remove it from `.specs/README.md`.
+
+**Locking.** When the user says the spec is agreed, signed off, or frozen, set the status of its pages to `Locked` and change nothing else. Do not lock a spec on your own initiative. If the user reopens it, set the pages back to `Draft`.
+
+**Once it is built**, bring the pages up to date with the code, remove the statement that no code exists, and set them to `Implemented` when the owner confirms them.
 
 ## Change specs
 
-A **canonical spec** describes what exists. A **change spec** is a single document at `.specs/changes/YYYY-MM-DD-short_snake_case_title.md` that proposes a delta to it, complete enough for an agent to implement from the document and its references. Until the change ships, the canonical pages keep describing the current branch.
+A **canonical spec** describes what exists. A **change spec** is a single document at `.specs/changes/YYYY-MM-DD-short_snake_case_title.md` that proposes a delta to it, complete enough for an agent to implement from the document and its references. Until the change ships, the canonical pages stay as they are. Write one only against pages that are built or `Locked`; an unbuilt `Draft` is [edited directly](#iterating-on-an-unbuilt-spec).
 
 Status runs `Proposed` → `Accepted` → `Implemented` → `Merged`. Merging applies the change to the canonical pages and moves the document to `.specs/changes/merged/`.
 

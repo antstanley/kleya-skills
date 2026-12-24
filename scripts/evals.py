@@ -80,7 +80,7 @@ def why(r):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("tags", nargs="*", default=["triggers", "smoke"])
+    p.add_argument("tags", nargs="*")
     p.add_argument("--case", help="glob over case names, instead of tags")
     p.add_argument("--model", default="sonnet")
     p.add_argument("--judge-model", default="haiku")
@@ -90,6 +90,9 @@ def main():
     p.add_argument("--no-retry", action="store_true", help="don't rerun failures")
     p.add_argument("--keep-temp", action="store_true", help="keep each run's files; report*.json has the paths")
     args = p.parse_args()
+    if args.case and args.tags:
+        p.error(f"use tags or --case, not both: {args.tags}")
+    args.tags = args.tags or ["triggers", "smoke"]
 
     known = cases()
     if args.case:
