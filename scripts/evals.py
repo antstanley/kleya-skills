@@ -49,7 +49,7 @@ def run(names, known, args, runs, out):
         cmd = ["claude", "plugin", "eval", str(copy), "--trust-plugin", "--scaffold", "--no-publish",
                "--allow-tools", "Write", "Edit", "--ablation", "none", "--threshold", "0",
                "--model", args.model, "--judge-model", args.judge_model, "--runs", str(runs),
-               "-j", str(JOBS), "--output-dir", str(out / f"output{runs}-{i}"), "--json", str(report)] + ["--keep-temp"] * args.keep_temp
+               "-j", str(JOBS), "--output-dir", str(out / f"output{runs}-{i}"), "--json", str(report), "--keep-temp"]
         procs.append((report, subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)))
     results = {}
     for report, proc in procs:
@@ -58,10 +58,55 @@ def run(names, known, args, runs, out):
             sys.exit(f"claude plugin eval failed:\n{err}")
         for case in json.loads(report.read_text())["cases"]:
             results[case["name"]] = case["arms"]["with"]
+            for n, r in enumerate(case["arms"]["with"], 1):
+                collect(r, out / "traces" / f"{case['name']}-{runs}-{n}.jsonl", args.keep_temp)
     missing = set(names) - set(results)
     if missing:
         sys.exit(f"cases that did not run: {', '.join(sorted(missing))}")
     return results
+
+
+def collect(r, saved, keep):
+    """Save a failed run's trace, note any skill file it was refused, and remove its temp folder."""
+    trace = Path(r["tracePath"] or "")
+    if not trace.is_file():
+        return
+    text = trace.read_text(encoding="utf-8", errors="replace")
+    r["refused"] = refused(text)
+    if not r["passed"]:
+        saved.parent.mkdir(exist_ok=True)
+        saved.write_text(text, encoding="utf-8")
+    folder = trace.parent.parent  # <temp>/e-XXXXXX/out/trace.jsonl
+    if not keep and re.fullmatch(r"e-\w{6}", folder.name):
+        remove(folder)
+
+
+def remove(folder):
+    """Delete a run's temp folder. It holds links into the real home folder, so never follow one."""
+    for locked in (folder, folder / "sealed"):  # claude plugin eval takes away our access to these
+        if locked.is_dir() and not locked.is_symlink():
+            locked.chmod(0o700)
+    if not shutil.rmtree.avoids_symlink_attacks:
+        return
+    try:
+        shutil.rmtree(folder)
+    except OSError as e:
+        print(f"could not remove {folder}: {e}")
+
+
+def refused(trace):
+    """Return a skill file that the sandbox would not let the run read, if any."""
+    reads = {}
+    for line in trace.splitlines():
+        message = json.loads(line).get("message") if line.startswith("{") else None
+        content = message.get("content") if isinstance(message, dict) else None
+        for part in content if isinstance(content, list) else []:
+            if part.get("type") == "tool_use" and part["name"] == "Read":
+                reads[part["id"]] = part["input"].get("file_path", "")
+            path = reads.get(part.get("tool_use_id"), "")
+            if part.get("is_error") and "/skills/" in path and "denied" in str(part.get("content")):
+                return path
+    return None
 
 
 def blocked(r):
@@ -75,6 +120,8 @@ def why(r):
     # The trigger cases stop at the turn limit on purpose, so don't report it for them.
     if r["error"] and ("maximum number of turns" not in r["error"] or not lines):
         lines.insert(0, r["error"])
+    if r.get("refused"):
+        lines.insert(0, f"not the skill's fault: the sandbox refused to read {r['refused']}")
     return lines or ["no graders ran"]
 
 
@@ -125,7 +172,10 @@ def main():
 
     failed = 0
     for n in names:
-        runs = results[n]
+        # A run that could not read the skill says nothing about it, so leave it out.
+        runs = [r for r in results[n] if r["passed"] or not r.get("refused")] or results[n]
+        if len(runs) < len(results[n]):
+            print(f"\nIGNORED {len(results[n]) - len(runs)} run(s) of {n}: the sandbox refused to read a skill file")
         good = sum(r["passed"] for r in runs)
         if good == len(runs):
             continue
@@ -134,6 +184,8 @@ def main():
         print(f"\n{'FLAKY' if flaky else 'FAIL '} {n} ({good}/{len(runs)})")
         for line in dict.fromkeys(l for r in runs if not r["passed"] for l in why(r)):
             print(f"      {line[:300]}")
+    if (out / "traces").exists():
+        print(f"\ntraces of failed runs: {out / 'traces'}")
     slow = sorted(names, key=lambda n: -results[n][0]["durationSeconds"])[:3]
     cost = sum(r["costUsd"] + r["judgeCostUsd"] for rs in results.values() for r in rs)
     print(f"\n{len(names) - failed}/{len(names)} passed in {time.time() - start:.0f}s, about ${cost:.2f} at list price")

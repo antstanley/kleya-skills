@@ -57,7 +57,7 @@ Background in spec-creator, to read with the template:
 
 ### 3 — Report
 
-Give the written-out steps and the template's verdict block in your reply. Write a report file only when the user asks for one, or when a record of this review already exists and needs updating.
+Give the written-out steps and the template's verdict block in your reply. Create or edit a report file only when the user asks you to save the review or update an existing report. Finding an earlier report or evidence record in `.specs/reviews/` is not such a request: use it as input, and offer to update it if it is now out of date.
 
 End with one concrete fix per issue, naming its anchor (path, heading, `file:line`, or field) and the edit that resolves it. The template says which remedy fits each kind of issue.
 

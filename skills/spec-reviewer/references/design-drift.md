@@ -64,9 +64,9 @@ Use R2's verdicts; the evidence record's labels describe single observations and
 replace them. `CONFORMS` covers only the stated scope and requires both passes. It does not
 adopt a formal accessibility target or establish site-wide conformance.
 
-Give the report and evidence in your reply. Write files only when the user asks for them or a
-record of this review already exists: update that record, or use an unused
-`.specs/reviews/YYYY-MM-DD-<scope>-design-drift.md` and link the evidence record from it.
+Give the report and evidence in your reply. Write files only when the user asks you to save the
+review or update a report. Then update the existing report of this review, or, if there is none,
+create `.specs/reviews/YYYY-MM-DD-<scope>-design-drift.md` and link any evidence record from it.
 Include every R2 step, the classified findings, the inspected scope, and the untested
 remainder. Propose one concrete follow-up per finding; author fixes only when separately
 requested or already authorized in the session.

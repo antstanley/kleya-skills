@@ -50,7 +50,7 @@ The evals run with [`claude plugin eval`](https://code.claude.com/docs/en/plugin
 - `evals/<skill>/` checks what a skill does. Each case is a `case.yaml`, plus a `fixture.sh` that builds its sample project.
 - Add a case for each new rule or mode. Check that it fails without the rule. If it passes anyway, say in its `description` that it only guards against harm.
 - Prefer regex and file checks. Use an `llm` grader only for meaning, with one question and concrete PASS and FAIL conditions.
-- When a case fails, read the output first, then decide whether the skill or the grader is wrong.
+- When a case fails, read the output first, then decide whether the skill or the grader is wrong. The runner prints where it saved the traces of failed runs.
 
 ## Releasing
 
