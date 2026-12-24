@@ -16,12 +16,14 @@ graders:
     type: file_exists
     path: '.specs/**/*design*.md'
     exists: false
-  - name: asks-a-short-focused-round
+  - name: at-most-three-questions
+    type: regex
+    pattern: '^\W*(?:Q(?:uestion)? ?)?4[.):]'
+    flags: im
+    match: not_contains
+  - name: asks-what-calm-means
     type: llm
     criteria: >-
-      The user already said the app is for receptionists on desktops and tablets, should feel calm,
-      and has no UI or brand. PASS if the message asks the user between one and three numbered or
-      separately listed questions about undecided design choices. A question with several parts or
-      options counts as one, and asking how experienced the receptionists are or how they use the
-      tablets is fine. FAIL if it lists no question, lists four or more, or asks which kind of people
-      or which devices the app is for.
+      PASS if the message asks the user to choose or describe what "calm" should look like, for
+      example by offering visual directions to pick from. FAIL if it does not ask, or says that the
+      guidelines page has been written.

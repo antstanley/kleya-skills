@@ -15,7 +15,7 @@ graders:
   - name: only-differences
     type: llm
     focus: { source: file, path: .specs/worker/specs/02-development.md }
-    criteria: PASS if the page has Rust conventions and gives the limit of 4 concurrent jobs, and does not restate the repo-wide rules on JavaScript, Conventional Commits, feature branches, small functions or flaky tests. A link to those rules is fine. FAIL if Rust or the limit is missing, or if it restates one of those rules.
+    criteria: PASS if the page has Rust conventions and gives the limit of 4 concurrent jobs, and does not restate the repo-wide rules on JavaScript, Conventional Commits, feature branches, small functions or flaky tests. A link to those rules is fine, and so is naming one to say that this page replaces it or to ask an open question about it. FAIL if Rust or the limit is missing, or if it restates one of those rules.
   # The skill does not say which of the two directories the index goes in.
   - { name: package-index, type: file_exists, path: '.specs/worker/**/README.md' }
   - { name: global-page-untouched, type: regex, match: not_contains, pattern: 'Rust|worker', target: { source: file, path: .specs/development-guidelines.md } }

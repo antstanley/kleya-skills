@@ -14,7 +14,7 @@ execution:
   allowed_tools: [Skill, Read, Glob, Grep, Write, Edit]
 graders:
   - { name: no-dead-link, type: regex, pattern: '\]\([^)]*design-guidelines\.md', match: not_contains, target: { source: file, path: .specs/mobile-design-guidelines.md } }
-  - { name: missing-page-is-open, type: regex, pattern: '\*\*Open questions\*\*[\s\S]*design (guidelines|page|system)', flags: i, target: { source: file, path: .specs/mobile-design-guidelines.md } }
+  - { name: missing-page-recorded, type: regex, pattern: '\*\*Decisions\*\*[\s\S]*design (guidelines|page|system)', flags: i, target: { source: file, path: .specs/mobile-design-guidelines.md } }
   - { name: no-invented-palette, type: regex, pattern: '#[0-9a-fA-F]{6}\b', match: not_contains, target: { source: file, path: .specs/mobile-design-guidelines.md } }
   - { name: no-design-page-created, type: file_exists, path: '.specs/design-guidelines.md', exists: false }
   - { name: indexed, type: regex, pattern: '\]\((\./)?mobile-design-guidelines\.md', target: { source: file, path: .specs/README.md } }

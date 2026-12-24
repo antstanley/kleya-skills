@@ -56,7 +56,7 @@ For the `Type changes` `$defs` fragment (skip if the change touches no entities)
 
 ```
 - $ref resolution: every $ref points to a global shared type, a $def in this fragment, or an existing $def in the schema the fragment folds into → [all RESOLVED | UNRESOLVED: <which>].
-- Modified entity base: the fragment's base shape matches the canonical entity's current shape, so the diff is real and not a silent full rewrite → [MATCHES | DRIFT: <field>].
+- Modified entity base: the fragment's base shape matches the canonical entity's current shape, so the diff is real and not a silent full rewrite. A field the change adds that is already there is DUPLICATE, not DRIFT → [MATCHES | DUPLICATE: <field> | DRIFT: <field>].
 - Prose/schema parity: every entity named in Proposed-changes prose has a $def, and every $def is referenced in prose → [MATCHED | ORPHAN: <which>].
 ```
 
@@ -67,7 +67,7 @@ List everything the change spec leaves ambiguous or unhandled (an entity it refe
 Use the first line that applies:
 
 - INCONSISTENT: Step 2 found UNRESOLVED or STALE REFERENCE, OR Step 3 found CONTRADICTS (against canonical or internal), OR Step 4 found an UNRESOLVED `$ref` or DRIFT.
-- CONCERNS: Step 2 found DUPLICATE / COVERAGE GAP / UNLISTED TARGET, OR Step 4 found ORPHAN, OR Step 5 found gaps that could break the merge.
+- CONCERNS: Step 2 found DUPLICATE / COVERAGE GAP / UNLISTED TARGET, OR Step 4 found DUPLICATE or ORPHAN, OR Step 5 found gaps that could break the merge.
 - LIKELY_CONSISTENT: all steps passed but you could not read every referenced canonical page (incomplete context).
 - CONSISTENT: all steps passed and the full canonical context was available.
 

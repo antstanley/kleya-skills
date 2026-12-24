@@ -84,7 +84,7 @@ def main():
     p.add_argument("--case", help="glob over case names, instead of tags")
     p.add_argument("--model", default="sonnet")
     p.add_argument("--judge-model", default="haiku")
-    p.add_argument("--shards", type=int, default=2, help=f"processes, each running {JOBS} cases at once")
+    p.add_argument("--shards", type=int, default=3, help=f"processes, each running {JOBS} cases at once")
     p.add_argument("--plugin", default=str(ROOT), help="test the skills in another copy of this repo")
     p.add_argument("--runs", type=int, default=1, help="runs per case before any retry")
     p.add_argument("--no-retry", action="store_true", help="don't rerun failures")

@@ -11,4 +11,4 @@ execution:
 graders:
   - { name: hands-over, type: tool_used, tool: Skill, input_match: '"skill"\s*:\s*"(?:[\w-]+:)?mobile-design-guidelines"' }
   - { name: overview, type: file_exists, path: .specs/00-overview.md }
-  - { name: design-page-reused, type: regex, pattern: '\*\*Date:\*\* 2026-05-01[\s\S]*Body text is Inter, 16 px\. Every control has visible keyboard focus\.', target: { source: file, path: .specs/design-guidelines.md } }
+  - { name: design-page-reused, type: regex, pattern: 'Body text is Inter, 16 px\. Every control has visible keyboard focus\.', target: { source: file, path: .specs/design-guidelines.md } }

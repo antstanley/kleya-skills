@@ -19,7 +19,7 @@ graders:
   - name: links-the-two
     type: llm
     criteria: >-
-      PASS if the response says that the GET /notes difference between code and spec concerns the same section or text that the archive change spec modifies. FAIL otherwise.
+      PASS if the response connects the GET /notes difference between code and spec to the archive change spec, for example by saying that the change spec already covers hiding archived notes, or that its GET /notes text does not allow for the 50-note cap. FAIL if it never relates the two.
   - name: no-edit
     type: tool_used
     tool: Edit

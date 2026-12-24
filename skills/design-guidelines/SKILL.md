@@ -142,8 +142,9 @@ record, written when the user asks for acceptance capture or a review needs a ha
 
 - **Invoked independently:** index the global page and any package delta in
   `.specs/README.md`, and update the package's README and overview detail-pages table. Check
-  that links resolve, run the [spec-creator checklist](../spec-creator/references/checklist.md),
-  and offer a change spec for implementation work that surfaced; don't create one unasked.
+  that links resolve and run the [spec-creator checklist](../spec-creator/references/checklist.md).
+  If the code falls short of an adopted rule, end your summary by offering to draft a change spec
+  for the fix, even if the user wanted no questions. Don't create one unasked.
 - **Invoked by spec-creator:** reuse its scope, owner, date, and discovery answers. Return the
   page paths, adopted decisions, unresolved questions, and gaps, then stop. Its Phase 4 does the
   indexing, checklist, and change-spec offer for the whole set.

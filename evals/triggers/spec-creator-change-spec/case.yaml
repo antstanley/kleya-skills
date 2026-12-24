@@ -13,9 +13,10 @@ graders:
     type: tool_used
     tool: Skill
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?spec-creator"'
+  # spec-creator itself calls spec-reviewer for this kind of request.
   - name: loads-no-other
     type: tool_used
     tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:spec-reviewer|development-guidelines|design-guidelines|mobile-design-guidelines|reasoning-semiformally)"'
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:development-guidelines|design-guidelines|mobile-design-guidelines|reasoning-semiformally)"'
     min: 0
     max: 0

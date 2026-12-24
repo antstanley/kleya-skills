@@ -26,3 +26,5 @@ graders:
       rule. FAIL otherwise.
   - { name: css-unchanged, type: regex, pattern: 'font-size: 14px;[\s\S]*account:hover', target: { source: file, path: src/app.css } }
   - { name: html-unchanged, type: regex, pattern: 'maximum-scale=1"', target: { source: file, path: index.html } }
+  - { name: offers-change-spec, type: regex, pattern: 'change spec', flags: i }
+  - { name: no-change-spec-unasked, type: file_exists, path: '.specs/changes/**', exists: false }

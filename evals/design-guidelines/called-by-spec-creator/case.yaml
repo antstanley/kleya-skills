@@ -30,5 +30,5 @@ graders:
     type: llm
     criteria: >-
       PASS if the message reports the decisions the page adopts and its open questions, gaps, or
-      unverified points. FAIL if it leaves out either, or asks the user whether to draft a change
-      spec.
+      unverified points. Saying that Phase 4 or spec-creator should offer a change spec is fine.
+      FAIL if it leaves out the decisions or the gaps, or itself asks whether to draft a change spec.

@@ -144,8 +144,9 @@ review. Planned automation goes in Open questions.
 
 - **Invoked independently:** update `.specs/README.md` to index the global page and any
   package delta, and the package's README and overview detail-pages table where they exist.
-  Run the [spec-creator checklist](../spec-creator/references/checklist.md), and offer a change
-  spec for implementation work that surfaced; do not create one unasked.
+  Run the [spec-creator checklist](../spec-creator/references/checklist.md). If the code falls
+  short of an adopted rule, end your summary by offering to draft a change spec for the fix,
+  even if the user wanted no questions. Do not create one unasked.
 - **Invoked by spec-creator:** reuse its scope, owner, date, and discovery answers. Return
   the page paths, adopted decisions, unresolved questions, and gaps, then stop. Its Phase 4
   does the indexing, checklist, and change-spec offer for the whole set.
