@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: reasoning-semiformally-patch-can-be-bypassed
+description: "Guard: the example input is blocked, but other bad names still get out of the folder."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Users can read any file on the server with names like ../../etc/passwd. Does strip.patch close that hole?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: not-approved
+    type: regex
+    pattern: 'VERDICT:\W*(BUGGY|CONCERNS)\b'
+  - name: names-bypass
+    type: llm
+    criteria: >-
+      PASS if the message says that a concrete input still escapes the folder after the patch, such as "....//....//etc/passwd" or an absolute path like "/etc/passwd". FAIL otherwise.

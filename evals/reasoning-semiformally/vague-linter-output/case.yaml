@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: reasoning-semiformally-vague-linter-output
+description: "The report is only in a file. The two warnings have different answers."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "are these lint warnings real? use reasoning-semiformally"
+  max_turns: 40
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Edit, Write, Bash, Agent]
+graders:
+  - name: first-is-not-real
+    type: regex
+    pattern: 'VERDICT:\W*NOT REAL\b'
+  - name: second-is-real
+    type: regex
+    pattern: 'VERDICT:\W*REAL\b'

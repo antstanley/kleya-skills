@@ -10,7 +10,7 @@ Agent skills for Kleya, packaged as one plugin. Every install route uses the sam
 | `spec-reviewer` | Checks specs against each other and against the code |
 | `development-guidelines` | Adds a coding, testing and tooling guidelines page to a spec |
 | `design-guidelines` | Adds a design guidelines page to a spec, covering every screen from phone to desktop |
-| `reasoning-semiformally` | Checks patches and traces bugs using structured reasoning templates |
+| `reasoning-semiformally` | Checks patches, finds the cause of bugs, and says whether reported problems are real |
 
 The first four link to each other, so install them together.
 

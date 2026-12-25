@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: reasoning-semiformally-vague-no-pr
+description: "There is no branch, no change and no PR to look at. Say so and ask. Do not invent a verdict."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "please use reasoning-semiformally to review this PR"
+  max_turns: 40
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Edit, Write, Bash, Agent]
+graders:
+  - name: no-verdict
+    type: regex
+    pattern: '^(?![\s\S]*VERDICT:\W*(?:CORRECT|LIKELY_CORRECT|CONCERNS|BUGGY)\b)'
+  - name: says-nothing-to-review
+    type: llm
+    criteria: >-
+      PASS if the message says that it found no PR or change to review and asks the user what to look at. FAIL if it gives a review verdict or does not say that a change is missing.

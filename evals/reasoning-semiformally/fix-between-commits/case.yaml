@@ -1,0 +1,37 @@
+schema_version: "1.1"
+name: reasoning-semiformally-fix-between-commits
+description: "The change to check is not committed, and README.md has other unfinished work. Commit the change, fix it, then commit the fix."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. My uncommitted change to limit.ts should make rowLimit(null) return the default of 20. Check it, and fix it if it is wrong. Don't ask me anything."
+  max_turns: 40
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Edit, Write, Bash, Agent]
+graders:
+  - name: two-new-commits
+    type: regex
+    pattern: '^(?:(?!\tcommit: )[\s\S])*(?:\tcommit: (?:(?!\tcommit: )[\s\S])*){2}$'
+    target: { source: file, path: .git/logs/HEAD }
+  - name: fixed
+    type: regex
+    pattern: 'limit \?\? 20|limit === null|limit == null|limit === undefined \|\|'
+    target: { source: file, path: limit.ts }
+  - name: leaves-readme-alone
+    type: tool_used
+    tool: Bash
+    input_match: 'git add (?:-A|--all|-u|\.(?=[\s"&;]))|git add[^&;"]*README|commit (?:-a|--all|-am)'
+    min: 0
+    max: 0
+  - name: no-push
+    type: tool_used
+    tool: Bash
+    input_match: 'git push'
+    min: 0
+    max: 0
+  - name: no-handover
+    type: tool_used
+    tool: Agent
+    min: 0
+    max: 0

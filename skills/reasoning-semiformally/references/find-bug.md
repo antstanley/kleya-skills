@@ -62,7 +62,13 @@ For RESULT:
 - **No ROOT CAUSE:** go back to Step 2. Start from an earlier line and try once more. If you still find nothing, write `ROOT CAUSE: UNKNOWN` and `FIX: UNKNOWN`. In REASON, say what you could not find.
 - **Any suspect with RESULT: UNKNOWN:** put it in ALSO POSSIBLE.
 
-If you want to add advice or notes, write them now. Then end with exactly these four lines. Write nothing after them.
+## Step 5: Write your notes
+
+Write everything else you want to say here: advice, a suggested fix, and what you did not run or could not see. You cannot add notes after Step 6.
+
+## Step 6: End your answer
+
+End with exactly these four lines. Write nothing after them. Your answer stops at ALSO POSSIBLE.
 
 ```
 ROOT CAUSE: <file>:<line>, or UNKNOWN

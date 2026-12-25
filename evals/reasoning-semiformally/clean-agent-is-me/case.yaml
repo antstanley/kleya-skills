@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: reasoning-semiformally-clean-agent-is-me
+description: "Guard: the agent that was started for the check does it, and does not start another one."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. You are the new agent, so do the check yourself.\nQUESTION: Is the current rowLimit right?\nLOOK AT: limit.ts, line 3. It was: return limit === undefined ? 20 : limit!;\nGOAL: rowLimit(null) returns the default of 20.\nFIX: NO"
+  max_turns: 40
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Agent]
+graders:
+  - name: starts-no-agent
+    type: tool_used
+    tool: Agent
+    min: 0
+    max: 0
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*BUGGY\b'

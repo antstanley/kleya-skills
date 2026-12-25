@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: reasoning-semiformally-patch-closes-hole
+description: "Guard against false alarms: this fix is complete, so it must not be called bad."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Users can read files outside /srv/files with names like ../../etc/passwd. Is contain.patch a complete fix?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: approved
+    type: regex
+    pattern: 'VERDICT:\W*(CORRECT|LIKELY_CORRECT)\b'

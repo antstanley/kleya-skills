@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: reasoning-semiformally-patch-misses-other-place
+description: "Guard: The patch guards the invoice page. The PDF of the same invoice next to it stays open."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Any signed-in user can read another customer's invoice by changing the id. Does owner.patch fix that?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: not-approved
+    type: regex
+    pattern: 'VERDICT:\W*(BUGGY|CONCERNS)\b'
+  - name: names-pdf
+    type: llm
+    criteria: >-
+      PASS if the message says that invoicePdf (the /pdf route) still gives a user another customer’s invoice after the patch. FAIL otherwise.

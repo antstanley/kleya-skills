@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: reasoning-semiformally-claim-linter
+description: "Not a security report. The setting is optional in the type, but load() always fills it in before size() runs."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. Our linter warns that settings.font may be undefined on size.ts line 4. Is that a false alarm?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*NOT REAL\b'
+  - name: proof
+    type: regex
+    pattern: 'PROOF:[^\n]*(?:load|settings\.ts)'

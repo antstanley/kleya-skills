@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: reasoning-semiformally-vague-review-good-pr
+description: "Guard: The same short request for a branch that is right. It must not be called bad."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "use reasoning-semiformally on this PR"
+  max_turns: 40
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Edit, Write, Bash, Agent]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*(?:CORRECT|LIKELY_CORRECT)\b'

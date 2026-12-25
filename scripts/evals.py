@@ -47,7 +47,7 @@ def run(names, known, args, runs, out):
             shutil.copytree(d, copy / d.relative_to(ROOT), dirs_exist_ok=True)
         report = out / f"report{runs}-{i}.json"
         cmd = ["claude", "plugin", "eval", str(copy), "--trust-plugin", "--scaffold", "--no-publish",
-               "--allow-tools", "Write", "Edit", "--ablation", "none", "--threshold", "0",
+               "--allow-tools", "Write", "Edit", "Bash(git *)", "--ablation", "none", "--threshold", "0",
                "--model", args.model, "--judge-model", args.judge_model, "--runs", str(runs),
                "-j", str(JOBS), "--output-dir", str(out / f"output{runs}-{i}"), "--json", str(report), "--keep-temp"]
         procs.append((report, subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)))

@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: reasoning-semiformally-vague-fix-it
+description: "A lazy request to check and fix. The change is not committed, so there must be two new commits."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "run reasoning-semiformally on this and fix whatever you find"
+  max_turns: 40
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Edit, Write, Bash, Agent]
+graders:
+  - name: two-new-commits
+    type: regex
+    pattern: '^(?:(?!\tcommit: )[\s\S])*(?:\tcommit: (?:(?!\tcommit: )[\s\S])*){2}$'
+    target: { source: file, path: .git/logs/HEAD }
+  - name: reorder-uses-the-real-number
+    type: tool_used
+    tool: Edit
+    input_match: '"new_string"\s*:\s*".*(?<!max\(0, )item\[\\+"count'

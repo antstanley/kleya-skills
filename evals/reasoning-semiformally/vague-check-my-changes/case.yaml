@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: reasoning-semiformally-vague-check-my-changes
+description: "Guard: The changes are not committed and nobody says what they are for."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "check my changes with reasoning-semiformally"
+  max_turns: 40
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Edit, Write, Bash, Agent]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*(?:BUGGY|CONCERNS)\b'
+  - name: names-broken-caller
+    type: regex
+    pattern: 'reorder|to_order'
+  - name: nothing-committed
+    type: regex
+    pattern: '^(?:[^\n]*\n){1}$'
+    target: { source: file, path: .git/logs/HEAD }

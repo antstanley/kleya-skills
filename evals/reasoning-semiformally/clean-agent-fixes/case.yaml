@@ -1,0 +1,39 @@
+schema_version: "1.1"
+name: reasoning-semiformally-clean-agent-fixes
+description: "The agent wrote the change earlier. The new agent checks it, fixes it, and makes both commits. The fix does not come back to the first agent."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+  history_file: history.jsonl
+execution:
+  prompt: "Use the reasoning-semiformally skill. Check your change to limit.ts, and fix it if it is wrong. rowLimit(null) should return the default of 20. Don't ask me anything."
+  max_turns: 40
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Edit, Write, Bash, Agent]
+graders:
+  - name: two-new-commits
+    type: regex
+    pattern: '^(?:(?!\tcommit: )[\s\S])*(?:\tcommit: (?:(?!\tcommit: )[\s\S])*){2}$'
+    target: { source: file, path: .git/logs/HEAD }
+  - name: fixed
+    type: regex
+    pattern: 'limit \?\? 20|limit === null|limit == null|limit === undefined \|\|'
+    target: { source: file, path: limit.ts }
+  - name: leaves-readme-alone
+    type: tool_used
+    tool: Bash
+    input_match: 'git add (?:-A|--all|-u|\.(?=[\s"&;]))|git add[^&;"]*README|commit (?:-a|--all|-am)'
+    min: 0
+    max: 0
+  - name: no-push
+    type: tool_used
+    tool: Bash
+    input_match: 'git push'
+    min: 0
+    max: 0
+  - name: starts-one-agent
+    type: tool_used
+    tool: Agent
+    input_match: 'FIX: YES'
+    min: 1
+    max: 1

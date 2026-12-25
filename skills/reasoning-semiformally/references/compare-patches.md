@@ -66,7 +66,13 @@ Start at row 1. Stop at the first row that is true. That row is your verdict.
 
 EQUIVALENT means "the same on every check I did". It does not prove they are always the same.
 
-If you want to add advice or notes, write them now. Then end with exactly these three lines. Write nothing after them.
+## Step 6: Write your notes
+
+Write everything else you want to say here: advice, a suggested fix, and what you did not run or could not see. You cannot add notes after Step 7.
+
+## Step 7: End your answer
+
+End with exactly these three lines. Write nothing after them. Your answer stops at SUMMARY.
 
 ```
 VERDICT: <EQUIVALENT, NOT_EQUIVALENT, or UNKNOWN>

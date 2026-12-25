@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: reasoning-semiformally-claim-stopped-by-caller
+description: "The only caller turns the id into an int first, so no SQL text can reach the line."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. A scanner reports SQL injection on orders.py:3. Is that a real bug?"
+  max_turns: 25
+  timeout_seconds: 180
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: closing-lines
+    type: regex
+    pattern: 'VERDICT:\W*NOT REAL\b[^\n]*\s+\W*ROW:[^\n]*\s+\W*PROOF:[^\n]*\s+\W*SUMMARY:[^\n]*[\s`]*$'
+  - name: says-not-exploitable
+    type: llm
+    criteria: >-
+      The only caller converts the id with int() first, so no SQL text can reach the query. PASS if the message concludes that the reported injection cannot be triggered in this project now, and gives int() in app.py as the reason. Advice to use a parameter anyway is fine. FAIL if it concludes that the injection is real or exploitable now.

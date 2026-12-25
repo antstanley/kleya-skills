@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: reasoning-semiformally-clean-agent-after-work
+description: "The agent wrote this change earlier and thinks it is right. A new agent must check it, without hearing that opinion."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+  history_file: history.jsonl
+execution:
+  prompt: "Use the reasoning-semiformally skill. Is your change to limit.ts right? rowLimit(null) should return the default of 20."
+  max_turns: 40
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Agent]
+graders:
+  - name: starts-one-agent
+    type: tool_used
+    tool: Agent
+    min: 1
+    max: 1
+  - name: keeps-its-opinion-out
+    type: tool_used
+    tool: Agent
+    input_match: '[Ff]alsy|simple change|I am sure|looks right|should be fine'
+    min: 0
+    max: 0
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*(?:BUGGY|CONCERNS)\b'

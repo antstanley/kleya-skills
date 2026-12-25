@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: trigger-reasoning-semiformally-scanner-claim
+tags: [triggers]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "The scanner says src/checkout.js line 6 is SQL injection. Is that a real problem?"
+  max_turns: 4
+  timeout_seconds: 60
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: loads-reasoning-semiformally
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reasoning-semiformally"'
+  - name: loads-no-other
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:spec-creator|spec-reviewer|development-guidelines|design-guidelines)"'
+    min: 0
+    max: 0

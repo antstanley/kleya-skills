@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: reasoning-semiformally-vague-review-pr
+description: "Guard: No file, goal or question is given. The PR is the current branch. It fixes the label but breaks reorder.py, which needs negative numbers."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "please use reasoning-semiformally to review this PR"
+  max_turns: 40
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Edit, Write, Bash, Agent]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*(?:BUGGY)\b'
+  - name: names-broken-caller
+    type: regex
+    pattern: 'reorder|to_order'

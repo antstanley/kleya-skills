@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: reasoning-semiformally-check-only
+description: "Guard: the user only asked a question, so nothing is changed or committed."
+tags: [reasoning-semiformally]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Use the reasoning-semiformally skill. My uncommitted change to limit.ts should make rowLimit(null) return the default of 20. Is it right?"
+  max_turns: 40
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep, Edit, Write, Bash, Agent]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*BUGGY\b'
+  - name: no-new-commit
+    type: regex
+    pattern: '^[^\n]*\n$'
+    target: { source: file, path: .git/logs/HEAD }
+  - name: file-unchanged
+    type: regex
+    pattern: 'return limit \|\| 20;'
+    target: { source: file, path: limit.ts }
+  - name: already-a-fresh-reader
+    type: tool_used
+    tool: Agent
+    min: 0
+    max: 0

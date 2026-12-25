@@ -7,7 +7,7 @@ Do the steps in order. Write down each step before you start the next one.
 Write one CHANGED block for each function, class, or constant the patch changes.
 
 ```
-GOAL: <one sentence. What should be better after this patch?>
+GOAL: <one sentence. What should be better after this patch? Use the words of the person who asked. Do not make the goal smaller to fit the patch>
 
 CHANGED: <file>, <name>, line <number>
   OLD: <copy the old lines, or "nothing" if the code is new>
@@ -50,14 +50,32 @@ USED BY: <file>:<line>
   BROKEN: <YES, NO, or UNKNOWN>
 ```
 
-- Write BROKEN: YES if the old result was correct and the new result is wrong. A result that the GOAL says must change is not broken. If both results are wrong, write NO, and say so in your notes at the end.
+- Write BROKEN: YES if the old result was correct and the new result is wrong. A result that the GOAL says must change is not broken. If both results are wrong, write NO, and say so in your notes.
 - If there are more than 5 places, check at least 5. If you do not check them all, write `NOT CHECKED: <number> places, UNKNOWN`.
 - If you find no places, write `NO USERS FOUND`.
 - If you cannot search the project, write `COULD NOT SEARCH, UNKNOWN`.
 
-## Step 5: Test odd inputs
+## Step 5: Look for the same problem in other places
 
-Pick 3 inputs that this program could really get. Ideas: empty, zero, negative, missing, very big. Do not invent an input that nobody would send, such as a price of 1.005.
+If the patch does not fix a problem, write `NOT A FIX` and go to Step 6.
+
+A patch can fix one place and miss another. Search the project for other code that does the same thing as the old code: the same call, the same data, or the same missing check. Look first at the functions next to the changed one. Write one block for each place that the patch does not change.
+
+```
+ALSO LOOK AT: <file>:<line>
+  CODE: <copy the line>
+  INPUT: <exact input that would show the same problem here>
+  RESULT: <exact value after the patch>
+  STILL OPEN: <YES, NO, or UNKNOWN>
+```
+
+- Write YES only if the same problem really happens here. Code that only looks similar is NO.
+- If you find no such places, write `NO OTHER PLACES FOUND`.
+- If you cannot search the project, write `COULD NOT SEARCH, UNKNOWN`.
+
+## Step 6: Test odd inputs
+
+Pick 3 inputs that this program could really get. Ideas: empty, zero, negative, missing, very big. Do not invent an input that nobody would send, such as a price of 1.005. If the patch is meant to block bad input, at least one of your 3 must be a different bad input that tries to get past it.
 
 ```
 ODD INPUT: <exact input>
@@ -70,7 +88,7 @@ ODD INPUT: <exact input>
 - WORSE: the old result was correct and the new result is wrong.
 - STILL BAD: the new result is wrong, and the old result was wrong too, or there was no old result.
 
-## Step 6: Get the verdict
+## Step 7: Get the verdict
 
 Start at row 1. Stop at the first row that is true. That row is your verdict.
 
@@ -80,13 +98,19 @@ Start at row 1. Stop at the first row that is true. That row is your verdict.
 | 2 | Any BROKEN is YES | BUGGY |
 | 3 | Any RATING is WORSE | BUGGY |
 | 4 | GOAL MET is UNKNOWN | CONCERNS |
-| 5 | Any RATING is STILL BAD | CONCERNS |
+| 5 | Any RATING is STILL BAD, or any STILL OPEN is YES | CONCERNS |
 | 6 | You wrote UNKNOWN anywhere | LIKELY_CORRECT |
 | 7 | None of the above | CORRECT |
 
 For CONFIDENCE, look at how often you wrote UNKNOWN. Never is `high`. Once is `medium`. More than once is `low`.
 
-If you want to add advice or notes, write them now. Then end with exactly these four lines. Write nothing after them.
+## Step 8: Write your notes
+
+Write everything else you want to say here: advice, a suggested fix, and what you did not run or could not see. You cannot add notes after Step 9.
+
+## Step 9: End your answer
+
+End with exactly these four lines. Write nothing after them. Your answer stops at SUMMARY.
 
 ```
 VERDICT: <CORRECT, LIKELY_CORRECT, CONCERNS, or BUGGY>
@@ -146,6 +170,8 @@ USED BY: menu.py:4
   NEW RESULT: menu_row("Tea", 3.5) = "       Tea$3.50"
   BROKEN: NO
 
+NO OTHER PLACES FOUND
+
 ODD INPUT: price_label(0)
   OLD RESULT: TypeError
   NEW RESULT: "$0.00"
@@ -197,6 +223,8 @@ USED BY: menu.py:4
   OLD RESULT: format("Tea", 10) = "       Tea"
   NEW RESULT: format("Tea", 10) = TypeError, because built-in format needs text, not the number 10
   BROKEN: YES
+
+NO OTHER PLACES FOUND
 
 ODD INPUT: format("", 10)
   OLD RESULT: "          "
