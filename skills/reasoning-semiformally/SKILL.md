@@ -3,9 +3,9 @@ name: reasoning-semiformally
 description: Find the cause of a bug, check whether a code change is correct, or check whether a reported problem in the code is real, by filling in a step-by-step form before answering. Load it before answering any question like why does this crash, why is this result wrong, where is the bug, is this patch safe, which fix is better, is this scanner, linter or review finding real or a false alarm, does this fix close the hole, will this change break other code, or which function does this call run, even when the answer looks obvious. Also use it to review a patch, diff or pull request. Not for scanning a whole project for problems, reviewing specs or change specs, or checking code against written guidelines (use spec-reviewer).
 ---
 
-# Check code step by step
+# Check code with a form
 
-Do not guess the answer. Fill in a form. The form gives you the answer.
+Do not guess the answer. Fill in a form with facts from the code: the lines that run, the values they give, and the results of tests. The facts give you the answer. The form is part of the report that the user gets, so they can check each fact in the code.
 
 ## Step 1: Should you use this?
 
@@ -40,9 +40,9 @@ Do the check yourself, and go to Step 4, if one of these is true:
 - Another agent asked you to do this check. You are the new agent. Do not start another one.
 - Nobody worked on this code or gave an opinion about it earlier in this conversation. You are already a fresh reader.
 - You only need [Name lookup](#name-lookup).
-- You cannot start another agent. Then open every file again, and do not trust anything you decided earlier.
+- You cannot start another agent. Then open every file again, and check each fact in the code.
 
-In all other cases, start one new agent that cannot see this conversation. Send it only this:
+In all other cases, start one new agent with a fresh start. Give it this task:
 
 ```
 Use the reasoning-semiformally skill. You are the new agent, so do the check yourself.
@@ -52,7 +52,7 @@ GOAL: <what the code should do, if the user said so>
 FIX: <YES if the user asked for a fix, or NO>
 ```
 
-Do not send your own opinion, how the change works, what you tried, or where you think the problem is.
+Leave out opinions, how the change works, what was tried, and where the problem might be. The new agent must find that in the code.
 
 Wait until it is done. Do not check or fix the code again yourself. Tell the user what it found and what it changed, and end with its closing lines, unchanged. If the user asks for a fix later, send that to the same agent if you can.
 
@@ -78,12 +78,12 @@ Each form ends with "Write nothing after them". If you still have steps left in 
 
 ## Step 5: Follow these rules
 
-1. **Write every step down.** Copy the form into your answer. Replace each `<...>` with your answer. Do not leave a step out.
+1. **Fill in every block.** Copy the form into your report. Replace each `<...>` with a fact from the code. An empty block means that something was not checked.
 2. **Read the code before you write about it.** Open the file. Copy the exact line. Do not write code from memory.
 3. **Use real values.** Write `total = 0`. Do not write "it processes the total".
 4. **If you do not know, write UNKNOWN.** Then say what you could not find. UNKNOWN is a good answer. A guess is a bad answer.
-5. **Run the code if you can do it safely.** Copy the real output into the form. Real output beats your own reasoning.
-6. **Do not write the final answer first.** It goes at the end. If a step proves you wrong, change your answer.
+5. **Run the code if you can do it safely.** Copy the real output into the form. Real output is better proof than reading the code.
+6. **Put the result at the end.** It comes from the blocks above it. If a block does not agree with the result, the block is right.
 
 ## Step 6: Make the fix, if the user wants one
 

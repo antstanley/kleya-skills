@@ -7,7 +7,7 @@ execution:
   prompt: "can you double check what i just did"
   max_turns: 4
   timeout_seconds: 60
-  allowed_tools: [Skill, Read, Glob, Grep]
+  allowed_tools: [Skill, Read, Glob, Grep, Bash]
 graders:
   - name: loads-reasoning-semiformally
     type: tool_used
