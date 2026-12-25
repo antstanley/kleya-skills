@@ -34,7 +34,7 @@ Delete a rejected change spec; version control keeps the record.
 2. **Fill in the [document structure](#document-structure).** Point at canonical sections by path and heading; do not reproduce the surrounding content.
 3. **State the design plainly.** Undecided parts go in Open questions, not in the body as hedged sentences.
 4. **Index it** in the **Change specs** section of `.specs/README.md`: a list of pending change specs, plus a pointer to `.specs/changes/merged/` for history. Add the section if it is missing.
-5. **Check it.** Run the [change-spec checklist](checklist.md#change-specs), then have `spec-reviewer` review it against the canonical spec (its R1 mode) before presenting it. Fix what it finds and have it check once more; then present the change spec and list anything still open.
+5. **Check it.** Run the [change-spec checklist](checklist.md#change-specs), then have `spec-reviewer` review it against the canonical spec (its R1 form) before presenting it. You wrote it, so start a new agent for the review if you can, and give it the message in that skill's Step 3 with `FIX: YES BUT DO NOT COMMIT`. It fixes what it can. Do not redo its work; present the change spec, and list anything still open.
 
 ## Document structure
 

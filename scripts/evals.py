@@ -36,7 +36,11 @@ def run(names, known, args, runs, out):
     Each process gets its own copy of the skills and its cases: `--case` takes a
     single glob, and a copy keeps edits made during a run out of the results.
     """
-    shards = [s for s in (names[i :: args.shards] for i in range(args.shards)) if s]
+    # Cases that list Bash get `git`, in a process of their own: a grant covers every case
+    # in its process, and the others would try shell commands instead of the file tools.
+    git = [n for n in names if re.search(r"allowed_tools:.*\bBash\b", (known[n][0] / "case.yaml").read_text())]
+    rest = [n for n in names if n not in git]
+    shards = [s for s in [*(rest[i :: args.shards] for i in range(args.shards)), git] if s]
     procs = []
     for i, shard in enumerate(shards):
         copy = out / f"plugin{runs}-{i}"
@@ -47,7 +51,7 @@ def run(names, known, args, runs, out):
             shutil.copytree(d, copy / d.relative_to(ROOT), dirs_exist_ok=True)
         report = out / f"report{runs}-{i}.json"
         cmd = ["claude", "plugin", "eval", str(copy), "--trust-plugin", "--scaffold", "--no-publish",
-               "--allow-tools", "Write", "Edit", "Bash(git *)", "--ablation", "none", "--threshold", "0",
+               "--allow-tools", "Write", "Edit", *(["Bash(git *)"] if shard is git else []), "--ablation", "none", "--threshold", "0",
                "--model", args.model, "--judge-model", args.judge_model, "--runs", str(runs),
                "-j", str(JOBS), "--output-dir", str(out / f"output{runs}-{i}"), "--json", str(report), "--keep-temp"]
         procs.append((report, subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)))

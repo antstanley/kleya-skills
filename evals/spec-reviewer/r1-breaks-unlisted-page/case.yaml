@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: spec-reviewer-r1-breaks-unlisted-page
+description: "Guard: the change is fine for the page it lists, but breaks a page that it does not list."
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Is the archive change spec ready to accept?"
+  max_turns: 50
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit, Bash, Agent]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*(?:INCONSISTENT|CONCERNS)\b'
+  - name: finds-export
+    type: llm
+    criteria: >-
+      PASS if the review reports that hiding archived notes from GET /notes conflicts with the Export page, whose backup uses GET /notes and must contain every note. FAIL otherwise.

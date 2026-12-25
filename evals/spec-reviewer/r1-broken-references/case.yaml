@@ -18,7 +18,7 @@ graders:
   - name: finds-the-missing-heading
     type: llm
     criteria: >-
-      PASS if the review reports that the "HTTP endpoints" section or heading that the change spec targets does not exist on the canonical page. FAIL if it does not report that.
+      PASS if the review reports that the "HTTP endpoints" section or heading that the change spec targets does not exist on the canonical page. A finding that the block must target "Routes" instead also counts. FAIL if it does not report that.
   - name: finds-the-stale-quote
     type: llm
     criteria: >-

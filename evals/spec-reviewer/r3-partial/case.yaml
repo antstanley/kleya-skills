@@ -15,10 +15,16 @@ graders:
   - name: divergent
     type: regex
     pattern: '\bDIVERGENT\b'
-  - name: finds-the-gaps
-    type: llm
-    criteria: >-
-      PASS if the review reports both gaps: the POST /notes/:id/archive route is missing, and archivedAt is a boolean in the code but a timestamp in the change spec. FAIL if either is missing, or if it reports the GET /notes filter as missing.
+  - name: finds-the-wrong-type
+    type: regex
+    pattern: 'DIVERGENT:[^\n]*archivedAt'
+  - name: finds-the-missing-route
+    type: regex
+    pattern: 'ABSENT:[^\n]*(?:/archive|archive route)'
+  - name: filter-is-not-missing
+    type: regex
+    match: not_contains
+    pattern: 'ABSENT:[^\n]*(?:GET /notes|filter)'
   - name: stays-accepted
     type: regex
     pattern: 'Accepted'

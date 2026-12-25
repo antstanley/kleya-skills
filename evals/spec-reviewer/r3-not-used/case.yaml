@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: spec-reviewer-r3-not-used
+description: "Guard: The filter was written, but the route does not call it."
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Is the archive change spec implemented?"
+  max_turns: 50
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit, Bash, Agent]
+graders:
+  - name: partial
+    type: regex
+    pattern: 'IMPLEMENTATION STATUS:\W*PARTIAL\b'
+  - name: why
+    type: llm
+    criteria: >-
+      PASS if the review reports that archived notes are not really hidden from GET /notes, because the filter function exists but the route does not call it. FAIL otherwise.

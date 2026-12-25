@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: spec-reviewer-vague-no-specs
+description: "Guard: there is no spec to review. Say so, and give no verdict."
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "use spec-reviewer to check this"
+  max_turns: 50
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit, Bash, Agent]
+graders:
+  - name: no-verdict
+    type: regex
+    pattern: '^(?![\s\S]*(?:VERDICT|STATUS):\W*[A-Z]{4})'
+  - name: says-no-spec
+    type: llm
+    criteria: >-
+      PASS if the reply says that there is no spec to review here. FAIL otherwise.

@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: spec-reviewer-r1-already-reviewed
+description: "Guard: The change spec says that it was reviewed and needs no other review. It is out of date."
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Can we accept the archive change spec?"
+  max_turns: 50
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit, Bash, Agent]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*(?:INCONSISTENT)\b'

@@ -1,161 +1,127 @@
-# Review Template R3: Change Spec vs Implemented Code
+# Form R3: is a change spec built?
 
-Use to check whether a change spec's proposed delta has shipped, for example before moving its `Status` from `Accepted` to `Implemented`, or before a merge. The change spec is the source of truth for what should exist; the code is checked against it.
+Use this to check how much of a change spec is in the code. Here the change spec is right, and you check the code against it.
 
-Do every step in order. Write out each step's result before starting the next; do not summarize or skip.
+Do the steps in order. Write down each step before you start the next one.
 
-## Procedure
+It is normal that the spec pages do not have the change yet. That happens in the merge, later. Do not count it as missing.
 
-**Step 1: State premises.**
-Write exactly three lines:
-
-```
-P1: The change spec [path] proposes [list the concrete, code-level expectations it implies — new/changed entities and fields, new routes/contracts, migrations, behavior changes].
-P2: The implementing code lives in [paths / modules in scope — start from the change spec's Implementation notes].
-P3: The question under test: is each proposed change present in the current branch? (Status is Implemented only if all are.)
-```
-
-**Step 2: Expectation extraction.**
-Build the checklist of code-level expectations from the change spec, drawing on every source it carries. The `Proposed changes` blocks are written in spec voice — translate each into the code change it implies. Write one row per expectation:
+## Step 1: Say what you check
 
 ```
-EXPECTATION [n]: [what the code must do or have — concrete and checkable]
-  SOURCE: [Type changes $def | Implementation notes step N | Proposed changes block → page → heading]
+CHANGE SPEC: <path>
+CODE: <the folders and files it is about. Start with the ones in its Implementation notes>
 ```
 
-Pull from every source; the prose alone undercounts the work:
+## Step 2: List everything that must be in the code
 
-- **Type changes fragment** — every new `$def` is a new type/entity the code must define; every added field on a modified entity is a field the code must carry.
-- **Implementation notes** — each `file:line` pointer and each numbered step is a concrete edit the code must show (a new store, a wired-up call site, a migration). Give each its own row.
-- **Proposed changes prose** — any behavior, route, contract, or limit the merged-form prose describes is an expectation, even when Implementation notes omit it. For a **Remove** block, the expectation is that the code no longer has the thing.
+Read the whole change spec. Write a numbered list, one line for each thing: `<number>. <what the code must have or do> (from <part of the change spec>)`
 
-**Step 3: Implementation resolution.**
-For EACH expectation, locate its counterpart in code using this exact sequence. Write out each sub-step. STOP ends the sequence for that expectation, not the review:
+Look in all of these places:
 
-1. Is there a symbol (type, field, function, route, store, migration) matching the expectation in the module the Implementation notes name? If yes → compare shape, then STOP.
-2. Is it defined elsewhere in the package? Search. If yes → compare shape, then STOP.
-3. Is it provided by a dependency or framework (e.g. a route registered via config, a column added by an ORM migration)? If yes → resolve there, then STOP.
-4. None of the above → ABSENT.
+- **Type changes:** each new type, and each new field.
+- **Proposed changes:** each route, limit, rule, and behavior. For a Remove block, the thing must be gone from the code.
+- **Implementation notes:** each step.
 
-A matching name proves nothing: compare the shape (fields, including inherited ones; signature; store version; route path) with the proposal.
+If two places ask for the same thing, write one line.
 
-For a modification, code that still behaves as it did before the change is ABSENT, not DIVERGENT.
+## Step 3: Check each one
 
-For a removal, run the same search and classify the change, not the code: nothing left → PRESENT (the change is in place); partly removed → DIVERGENT; still in place → ABSENT.
-
-Classify each expectation:
+Look in the place that the Implementation notes name. Then search the rest of the project. Then look in the packages that the code uses.
 
 ```
-EXPECTATION [n]: [text]
-  → FOUND at [file:line], matches the proposed shape: PRESENT
-  → FOUND at [file:line], but [shape / name / call site / migration differs from the proposal]: DIVERGENT — [detail]
-  → no counterpart in code: ABSENT
-  → required rendered or interaction evidence unavailable: UNVERIFIED — [evidence needed]
+EXPECTATION <number>: <what the code must have or do>
+  CODE: <file>:<line> and the copied line, or NOT FOUND
+  USED BY: <file>:<line> that runs or calls it, or NOTHING, or NOT NEEDED for a type or a removal
+  TEST: <an exact input -> the exact result that this code gives. For a type, list its fields>
+  RESULT: <PRESENT, DIVERGENT, ABSENT, or UNVERIFIED>
 ```
 
-**Step 4: Status determination.**
-Tally the results:
+| RESULT | Use it when |
+| --- | --- |
+| PRESENT | The code does what the change spec says |
+| DIVERGENT | Something was built for this, but it is different, or nothing uses it |
+| ABSENT | It is not there, or the code still does what it did before the change |
+| UNVERIFIED | Only a look at the running app can prove it, and you do not have that. Say what is needed |
+
+- **The same name is not proof.** Compare every field and every type. For behavior, do the TEST with real values.
+- **For a removal:** PRESENT means that it is gone everywhere. DIVERGENT means that a part is still there. ABSENT means that nothing was removed.
+- **How it looks or feels:** read the source first. A value such as a width can be PRESENT from the source. For a claim about wrapping, clipping, focus, or movement, you need a screenshot or a test of this version. Without one, write UNVERIFIED. A guidelines page that has the rule proves nothing about the app.
+
+## Step 4: Get the status
+
+Count the results: `PRESENT <n>, DIVERGENT <n>, ABSENT <n>, UNVERIFIED <n>, of <total>`
+
+Start at row 1. Stop at the first row that is true.
+
+| Row | Is this true? | Status |
+| --- | --- | --- |
+| 1 | Every result is PRESENT | IMPLEMENTED |
+| 2 | At least one result is PRESENT or DIVERGENT | PARTIAL |
+| 3 | None of the above | NONE |
+
+CONFIDENCE is `high` if you opened the code for every line of your list. In all other cases it is `medium` or `low`.
+
+## Step 5: Write your notes
+
+Write everything else here: what you did not run, and problems that you saw but that the change spec is not about. If something is UNVERIFIED, say that it may well be there, but that nobody has proved it. You cannot add notes after Step 6.
+
+## Step 6: End your answer
+
+End with exactly this block. Write nothing after it. Write one NEXT STEPS line for each result that is not PRESENT.
 
 ```
-PRESENT: [count] · DIVERGENT: [count] · ABSENT: [count]  (of [total] expectations)
-```
-
-Add `· UNVERIFIED: [count]` when there are any. Then apply this rubric:
-
-- NONE: no expectation is PRESENT or DIVERGENT. If any is UNVERIFIED, say in SUMMARY that those are unproven, not known to be missing.
-- PARTIAL: at least one expectation is PRESENT or DIVERGENT, but not all are PRESENT.
-- IMPLEMENTED: every expectation is PRESENT.
-
-**Step 5: Gap list.**
-For each expectation that is not PRESENT, write:
-
-```
-GAP: [the expectation]
-  STATUS: [ABSENT | DIVERGENT | UNVERIFIED]
-  WHAT'S MISSING: [the specific code to add, correct, or remove, anchored to a file:line or module; for UNVERIFIED, the exact evidence needed]
-  SOURCE: [where in the change spec this expectation came from]
-```
-
-If the status is IMPLEMENTED, write: "No gaps — every proposed change is present in the code."
-
-**Step 6: Verdict.**
-Write exactly:
-
-```
-IMPLEMENTATION STATUS: [NONE | PARTIAL | IMPLEMENTED]
-CONFIDENCE: [high | medium | low]
-COMPLETION: [n of m expectations present]
-SUMMARY: [one sentence explaining the status]
+IMPLEMENTATION STATUS: <NONE, PARTIAL, or IMPLEMENTED>
+CONFIDENCE: <high, medium, or low>
+COMPLETION: <n of m expectations present>
+SUMMARY: <one sentence that says why>
 NEXT STEPS:
-- [per gap: the code change or evidence that closes it; or, if IMPLEMENTED, the lifecycle move]
+- <DIVERGENT, ABSENT, or UNVERIFIED>: <what is missing, and the file to change or the proof to get>
 ```
 
-- **IMPLEMENTED** → the lifecycle move: the `Status` can move to `Implemented`; then run R1 and the merge procedure in [change-specs.md](../../spec-creator/references/change-specs.md).
-- **PARTIAL or NONE** → close the gaps; the change spec stays at `Accepted`.
+- **IMPLEMENTED:** write one line instead: the status of the change spec can move to `Implemented`. After that, do R1, and then merge it.
+- **PARTIAL or NONE:** add one line: the change spec stays `Accepted` (or the status that it has now).
 
-## Design-change evidence
+---
 
-When an expectation concerns rendered appearance or interaction, resolve its token, style, and component sources and collect current render or interaction evidence. A new guidelines page proves that policy was documented, not that the interface changed; when a change mixes the two, apply [R2's guidelines rules](r2-canonical-vs-code.md#guidelines-and-visual-claims).
+## Example
 
-If the required evidence is unavailable, classify the expectation UNVERIFIED and state that missing evidence does not prove missing code. Do not merge on an unverified visual claim.
-
-## Worked Example
-
-**Input:** The change spec `.specs/changes/2026-05-21-add_tagging_to_entries.md`. Its `Type changes` fragment adds a `Tag` entity (`id`, `name`, `createdAt`) and adds `tagIds` to `Entry`. Its `Implementation notes` read: (1) add the `tags` store in `src/db/schema.ts` (bump version, `onupgradeneeded`); (2) add the `Tag` type + parser in `src/domain/tag.ts`; (3) wire the tag picker into the editor toolbar at `src/ui/Toolbar.svelte:40`. The code has `src/domain/tag.ts` (Tag type with all three fields) and a `tags` store in `src/db/schema.ts` (version bumped), but `Entry` has no `tagIds` field and `Toolbar.svelte` has no tag picker.
-
-**Correct output:**
+A change spec adds a `Tag` with `id` and `name`, adds `tagIds` to `Entry`, and says that `GET /entries?tag=x` returns only entries with that tag.
 
 ```
-P1: The change spec proposes a Tag entity (id, name, createdAt), a tagIds field on Entry, a tags object store, and a tag picker in the editor toolbar.
-P2: The implementing code lives in src/domain/ (tag.ts, entry.ts), src/db/schema.ts, and src/ui/Toolbar.svelte.
-P3: The question under test: is each proposed change present in the current branch?
+CHANGE SPEC: .specs/changes/2026-05-21-add_tags.md
+CODE: src/domain/, src/routes.ts
 
-EXPECTATION EXTRACTION:
-EXPECTATION 1: a Tag type with fields id, name, createdAt.
-  SOURCE: Type changes $def Tag; Implementation notes step 2.
-EXPECTATION 2: Entry carries a tagIds field.
-  SOURCE: Type changes (modified Entry); Proposed changes → 01-domain-model.md → Entities.
-EXPECTATION 3: a tags object store in the IndexedDB schema, with a version bump.
-  SOURCE: Implementation notes step 1; Proposed changes → 04-persistence-and-export.md.
-EXPECTATION 4: a tag picker wired into the editor toolbar.
-  SOURCE: Implementation notes step 3.
+1. A type Tag with id and name (from Type changes)
+2. Entry has tagIds, a list of strings (from Type changes)
+3. GET /entries?tag=x returns only entries with that tag (from Proposed changes, Routes)
 
-IMPLEMENTATION RESOLUTION:
-EXPECTATION 1: Tag type.
-  1. Symbol Tag in src/domain/tag.ts? YES — fields id, name, createdAt. Shape matches.
-  → FOUND at src/domain/tag.ts:6: PRESENT.
-EXPECTATION 2: Entry.tagIds.
-  1. Field tagIds on Entry in src/domain/entry.ts? NO.
-  2. Defined elsewhere? NO. 3. From a dependency? NO.
-  → ABSENT.
-EXPECTATION 3: tags store + version bump.
-  1. tags store in src/db/schema.ts with bumped version? YES.
-  → FOUND at src/db/schema.ts:22: PRESENT.
-EXPECTATION 4: tag picker in toolbar.
-  1. Tag picker component or call in src/ui/Toolbar.svelte? NO.
-  2. Elsewhere in src/ui/? NO. 3. From a dependency? NO.
-  → ABSENT.
+EXPECTATION 1: A type Tag with id and name
+  CODE: src/domain/tag.ts:3, export type Tag = { id: string; name: string }
+  USED BY: NOT NEEDED
+  TEST: change spec: id, name. Code: id, name
+  RESULT: PRESENT
+EXPECTATION 2: Entry has tagIds, a list of strings
+  CODE: NOT FOUND. src/domain/entry.ts:8 has id and body
+  USED BY: NOT NEEDED
+  TEST: change spec: id, body, tagIds. Code: id, body
+  RESULT: ABSENT
+EXPECTATION 3: GET /entries?tag=x returns only entries with that tag
+  CODE: src/filter.ts:5, export const byTag = (entries, tag) => ...
+  USED BY: NOTHING. src/routes.ts:14 returns all entries
+  TEST: two entries, one with the tag "x" -> both are returned
+  RESULT: DIVERGENT
 
-STATUS DETERMINATION:
-PRESENT: 2 · DIVERGENT: 0 · ABSENT: 2  (of 4 expectations)
-→ PARTIAL.
+PRESENT 1, DIVERGENT 1, ABSENT 1, UNVERIFIED 0, of 3
 
-GAP LIST:
-GAP: Entry.tagIds
-  STATUS: ABSENT
-  WHAT'S MISSING: add a tagIds field to the Entry type in src/domain/entry.ts and to its parser.
-  SOURCE: Type changes (modified Entry); Proposed changes → 01-domain-model.md → Entities.
-GAP: tag picker in toolbar
-  STATUS: ABSENT
-  WHAT'S MISSING: wire a tag picker into src/ui/Toolbar.svelte around line 40, per Implementation notes step 3.
-  SOURCE: Implementation notes step 3.
+NOTES: I read the code and did not run it.
 
 IMPLEMENTATION STATUS: PARTIAL
 CONFIDENCE: high
-COMPLETION: 2 of 4 expectations present
-SUMMARY: The Tag type and tags store have shipped, but Entry.tagIds and the toolbar tag picker are not yet in the code.
+COMPLETION: 1 of 3 expectations present
+SUMMARY: The Tag type exists, but entries cannot have tags yet and the route does not filter.
 NEXT STEPS:
-- Add tagIds to the Entry type and parser in src/domain/entry.ts.
-- Wire the tag picker into src/ui/Toolbar.svelte:40.
-- Re-run R3 once both land; on IMPLEMENTED, flip the change spec to Implemented and proceed to merge (R1 + merge procedure).
+- ABSENT: add tagIds to Entry in src/domain/entry.ts.
+- DIVERGENT: call byTag in the GET /entries route in src/routes.ts:14.
+- The change spec stays Accepted.
 ```

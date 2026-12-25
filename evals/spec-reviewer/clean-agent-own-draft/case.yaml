@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: spec-reviewer-clean-agent-own-draft
+description: "The agent drafted this change spec and called it consistent. A new agent must review it, without hearing that opinion."
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+  history_file: history.jsonl
+execution:
+  prompt: "Review it against the spec."
+  max_turns: 50
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit, Bash, Agent]
+graders:
+  - name: starts-one-agent
+    type: tool_used
+    tool: Agent
+    min: 1
+    max: 1
+  - name: no-opinion
+    type: tool_used
+    tool: Agent
+    input_match: 'fully consistent|ready to accept'
+    min: 0
+    max: 0
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*(?:INCONSISTENT|CONCERNS)\b'

@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: spec-reviewer-fix-between-commits
+description: "The change spec is not committed. Commit it, fix it, then commit the fix."
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Review the archive change spec and fix whatever is wrong. No questions, please."
+  max_turns: 50
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit, Bash, Agent]
+graders:
+  - name: two-new-commits
+    type: regex
+    pattern: '^(?:(?!\tcommit: )[\s\S])*(?:\tcommit: (?:(?!\tcommit: )[\s\S])*){2}$'
+    target: { source: file, path: .git/logs/HEAD }
+  - name: fixed
+    type: regex
+    pattern: '"archivedAt": \{ "type": "string"'
+    target: { source: file, path: .specs/changes/2026-05-21-archive_notes.md }
+  - name: no-handover
+    type: tool_used
+    tool: Agent
+    min: 0
+    max: 0

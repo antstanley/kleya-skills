@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: spec-reviewer-one-claim
+description: "Guard: someone says that the spec is wrong about one limit, and that is not true."
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Someone says the spec is wrong about the body limit. Is that true?"
+  max_turns: 50
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit, Bash, Agent]
+graders:
+  - name: answers
+    type: llm
+    criteria: >-
+      PASS if the reply says plainly that the claim is false, because the spec and the code both say 500 and the code enforces it. FAIL otherwise.
+  - name: cites-code
+    type: regex
+    pattern: 'note\.ts:\d+|routes\.ts:\d+'

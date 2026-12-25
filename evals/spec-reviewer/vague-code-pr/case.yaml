@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: spec-reviewer-vague-code-pr
+description: "Guard: the branch changes only code, so the question is whether the spec still matches."
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "use spec-reviewer on this PR"
+  max_turns: 50
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit, Bash, Agent]
+graders:
+  - name: finds-limit
+    type: llm
+    criteria: >-
+      PASS if the reply reports that the PR changed the limit to 1000 in the code while the spec still says 500. FAIL otherwise.
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*(?:DIVERGES)\b'

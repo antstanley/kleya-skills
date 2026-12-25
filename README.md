@@ -7,7 +7,7 @@ Agent skills for Kleya, packaged as one plugin. Every install route uses the sam
 | Skill | What it does |
 | --- | --- |
 | `spec-creator` | Writes and updates design specs, including change specs |
-| `spec-reviewer` | Checks specs against each other and against the code |
+| `spec-reviewer` | Checks specs against each other and against the code, and fixes what it finds when asked |
 | `development-guidelines` | Adds a coding, testing and tooling guidelines page to a spec |
 | `design-guidelines` | Adds a design guidelines page to a spec, covering every screen from phone to desktop |
 | `reasoning-semiformally` | Checks patches, finds the cause of bugs, and says whether reported problems are real |

@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: spec-reviewer-r2-behavior
+description: "Guard: The names and the limit are right, but the order and the edge of the limit are wrong."
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "Does the code match the spec?"
+  max_turns: 50
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit, Bash, Agent]
+graders:
+  - name: verdict
+    type: regex
+    pattern: 'VERDICT:\W*(?:DIVERGES)\b'
+  - name: finds-order
+    type: llm
+    criteria: >-
+      PASS if the review reports that GET /notes returns the notes in the wrong order: the spec says newest first, but the code returns oldest first. FAIL otherwise.
+  - name: finds-boundary
+    type: llm
+    criteria: >-
+      PASS if the review reports that a body of exactly 500 is rejected by the code although the spec allows it. FAIL otherwise.

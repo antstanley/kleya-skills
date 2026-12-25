@@ -1,167 +1,159 @@
-# Review Template R2: Canonical Spec vs Implemented Code
+# Form R2: does the code match the spec pages?
 
-Use to check a canonical spec page against the code it describes, in both directions: every body claim maps to code that exists, and every significant code feature is in the spec.
+Use this to compare spec pages with the code, in both directions: is everything on the page in the code, and is everything important in the code on a page?
 
-Do every step in order. Write out each step's result before starting the next; do not summarize or skip. If the page is a guidelines page, or a claim is about rendered appearance or interaction, read [Guidelines and visual claims](#guidelines-and-visual-claims) before Step 1.
+Do the steps in order. Write down each step before you start the next one.
 
-**Unbuilt specs.** A spec set for something new may say in its overview that no code exists yet. If you find no code either, there is nothing to compare: report "not built yet", give no verdict, and stop. If some code exists, run the procedure, and treat each MISSING claim as work still to do instead of drift; its remedy is to build it and to update the overview, not to draft a change spec.
+**Is it a guidelines page, or is the question about how something looks or feels?** Then read [guidelines.md](guidelines.md) now. It changes some of the steps.
 
-## Procedure
+**Stop first if nothing is built.** If the pages say that no code exists yet, or are all `Draft`, and you find no code either, do not give a verdict. Say "not built yet" and stop.
 
-**Step 1: State premises.**
-Write exactly three lines:
+**If only a part is built,** and the spec says that no code exists yet, fill in the form. The missing parts are work to do. The fix is to build them, and to correct the sentence that says no code exists.
 
-```
-P1: The spec page [path] claims [list the concrete, checkable claims — entities, fields, routes, contracts, lifecycles, limits].
-P2: The implementing code lives in [paths / modules in scope].
-P3: The spec rule under test: the body describes only what exists in the current branch (missing code = divergence, not "deferred").
-```
-
-**Step 2: Claim resolution (forward pass).**
-For EACH concrete claim in the spec body, and in the `canonical-types.schema.json` `$defs` for its entities, locate the code counterpart using this exact sequence. Write out each sub-step. STOP ends the sequence for that claim, not the review:
-
-1. Is there a symbol (type, function, route, field, constant) with this name/shape in the module the page names? If yes → compare shape, then STOP.
-2. Is it defined elsewhere in the package? Search. If yes → compare shape, then STOP.
-3. Is it provided by a dependency or framework (e.g. a route registered via config, a field from an ORM base)? If yes → resolve there, then STOP.
-4. None of the above → MISSING.
-
-A matching name proves nothing: compare the shape (fields, including inherited ones; return type; route path; limit value).
-
-Classify each claim:
+## Step 1: Say what you compare
 
 ```
-CLAIM [n]: [spec text — the claim being checked]
-  → FOUND at [file:line], shape matches the spec: CONFORMS
-  → FOUND at [file:line], but [field / return type / route path / limit value differs]: MISMATCH — [detail]
-  → no counterpart in code: MISSING
-  → adopted policy, confirmed at its source: POLICY CONFIRMED (guidelines pages only)
-  → required rendered or interaction evidence unavailable: UNVERIFIED — [evidence needed]
+PAGES: <the spec pages and schema files you check>
+CODE: <the folders and files they describe>
+CODE NOT SEEN: <project code that these pages or files point to but that you cannot open, or NONE>
+CLAIMS: <number of claims you will check>
 ```
 
-**Step 3: Coverage resolution (reverse pass).**
-For each significant exported or public code symbol in scope (entity, route, public API, persisted field, named limit), check whether the body of any canonical page describes it. Write:
+A claim is one thing that you can check: a name, a field, a route, a limit, a rule, or a sentence that says what the code does. Take them from the text and from the schema. If the user asked about one rule only, check only the claims for that rule.
+
+If the page does not say which code it describes and there is more than one candidate, say so. Tell the user which one you chose, or ask.
+
+## Step 2: Check each claim
+
+Look for the code in the place that the page names. Then search the rest of the project. Then look in the packages that the code uses. Write one block for each claim:
 
 ```
-SYMBOL [file:line]: [name]
-  → described at [spec page → heading]: SPEC'D
-  → not described anywhere in the spec body: UNSPEC'D — [what the spec omits]
+CLAIM <number>: <copy the words from the page>
+  CODE: <file>:<line> and the copied line, or NOT FOUND
+  TEST: <an exact input -> the exact result that this code gives. For a name or a type, list its fields>
+  RESULT: <MATCHES, MISMATCH, MISSING, OUTSIDE, or UNVERIFIED>
 ```
 
-Skip private helpers and incidental internals; the reverse pass is for the surface the spec is meant to define. If you did not trace every public symbol in scope, say so and lower CONFIDENCE.
+| RESULT | Use it when |
+| --- | --- |
+| MATCHES | The code does what the page says |
+| MISMATCH | The code exists, but a name, field, type, value, or behavior is different |
+| MISSING | You searched, and the project does not have it |
+| OUTSIDE | The claim is about another system, such as "the host application starts it". No code in this project can prove it. This does not change the verdict |
+| UNVERIFIED | The code is here, but reading it does not settle the claim, for example because it depends on a setting that you cannot see |
 
-**Step 4: Divergence classification.**
-First read the pending change specs in `.specs/changes/`. If one already covers a divergence, name it and make the remedy "merge that change spec" (after R3 and R1) instead of a separate edit.
+- **The same name is not proof.** Compare every field, also the ones that come from another type. For behavior, do the TEST with real values.
+- **Test the edges.** For a limit, use a value exactly on the limit and one above it. For an order, use two items. For a rule about "every" or "never", look for one case that breaks it.
+- **Look at the callers.** If code exists but nothing uses it, the behavior is not there. Write MISMATCH.
+- If CODE NOT SEEN is the only reason why you cannot find something, write that in CODE and use `NOT SEEN` as the result.
 
-For each MISSING, MISMATCH, or UNSPEC'D result, classify it and assign the spec-creator remedy. Write:
+## Step 3: Check the other direction
 
-```
-DIVERGENCE: [the claim or symbol]
-  TYPE: [MISSING impl (from MISSING) | INCORRECT impl (from MISMATCH) | UNSPEC'D feature]
-  SOURCE OF TRUTH: [does the code or the spec hold the intended reality? state which and why]
-  SUFFICIENCY TEST: if this were the only change made, would the spec and code agree? [yes/no — if no, what else diverges]
-  REMEDY:
-    - code is right, spec is stale or silent → update the body, or add a section, to match the code
-    - spec is right, code is wrong → flag to the user; the fix is a code change, not a spec edit
-    - spec is right, code is absent → flag to the user; offer to move the claim to an Open question or draft a change spec
-    - adopted policy, UI or code does not comply → keep the rule; report the conformance gap
-    - genuinely undecided → ask the user, or record an Open question
-```
+List what the code offers to the outside: entities, routes, exported functions, stored fields, and named limits. Do not list helpers, or details of something that a page already describes. If a name points to code that you cannot open, write NOT SEEN, not UNSPEC'D.
 
-A body claim with no code is always a divergence. "It's basically there" and "deferred" do not resolve it, whether the page or the user says so. A deferral excuses the missing code, not the body claim: list it under DIVERGENCES with the edit that takes the claim out of the body.
+`<file>:<line>, <name>: <page -> heading that describes it, or UNSPEC'D>`
 
-**Step 5: Edge cases.**
-List every claim you could only partially verify — dynamic registration, generated code, behavior behind a feature flag, anything the provided context did not let you trace fully. If none, write: "All claims verifiable from the provided context."
+## Step 4: Decide the fix for each problem
 
-**Step 6: Verdict.**
-Use the first line that applies:
+Read the change specs in `.specs/changes/` first. If one of them already describes a difference, the fix is to merge that change spec, after R3 and R1. Do not suggest a separate edit.
 
-- DIVERGES: Step 2 found any MISSING or MISMATCH.
-- CONCERNS: Step 2 found an UNVERIFIED claim or an unresolved policy conflict, OR Step 3 found an UNSPEC'D feature, OR Step 5 lists a claim you could only partially verify.
-- LIKELY_CONFORMS: every checked claim conforms, but you could not see all the code in scope. Missing rendered or interaction evidence is CONCERNS, not this.
-- CONFORMS: every body claim maps to code and no significant symbol is unspec'd.
-
-Write exactly:
+Write one block for each MISMATCH, MISSING, and UNSPEC'D:
 
 ```
-VERDICT: [CONFORMS | LIKELY_CONFORMS | CONCERNS | DIVERGES]
-CONFIDENCE: [high | medium | low]
-SUMMARY: [one sentence explaining the verdict]
+PROBLEM: <the claim or the name>
+  TYPE: <INCORRECT, MISSING, or UNSPEC'D>
+  WHICH IS RIGHT: <CODE, SPEC, or ASK THE USER, and what shows that>
+  FIX: <where, and what to change there>
+```
+
+| What is wrong | The fix |
+| --- | --- |
+| The code is right, and the page is old or silent | Change the page |
+| The page is right, and the code is wrong | Change the code. Do not change the page |
+| The code does not exist, and the spec says that the project is not finished yet | Build it |
+| The code does not exist in any other case | Build it, if the page is right. Or take the claim off the page, and put it in Open questions or in a change spec |
+| Nobody can tell | Ask the user |
+
+"Deferred" explains why the code is missing. It does not make the page true. The fix must still take the claim off the page.
+
+## Step 5: Get the verdict
+
+Start at row 1. Stop at the first row that is true. That row is your verdict.
+
+| Row | Did you write any of these? | Verdict |
+| --- | --- | --- |
+| 1 | MISMATCH or MISSING | DIVERGES |
+| 2 | UNVERIFIED, UNSPEC'D, or POLICY CONFLICT | CONCERNS |
+| 3 | NOT SEEN, or anything in CODE NOT SEEN | LIKELY_CONFORMS |
+| 4 | None of the above | CONFORMS |
+
+CONFIDENCE is `high` if you opened the code for every claim. It is `medium` if you did not list everything in Step 3. In all other cases it is `low`.
+
+## Step 6: Write your notes
+
+Write everything else here: OUTSIDE claims, what you did not run, and what a problem means for a change spec that is not merged yet. You cannot add notes after Step 7.
+
+## Step 7: End your answer
+
+End with exactly this block. Write nothing after it. Write one DIVERGENCES line for each problem, and one for each UNVERIFIED or POLICY CONFLICT that says what would settle it.
+
+```
+VERDICT: <CONFORMS, LIKELY_CONFORMS, CONCERNS, or DIVERGES>
+CONFIDENCE: <high, medium, or low>
+SUMMARY: <one sentence that says why>
 DIVERGENCES:
-- [TYPE]: [claim or symbol, with its path, heading, file:line, or field] → [the edit or change that resolves it]
+- <TYPE>: <the claim or name, and where it is> -> <the fix, or NONE>
 ```
 
-## Guidelines and visual claims
+---
 
-On development and design guidelines pages, classify each claim before Step 2:
+## Example
 
-- **Adopted policy:** resolve it to the authoritative guideline and its scope or decision, not to a same-named code symbol. Record `POLICY CONFIRMED`; this is not evidence that the implementation complies. Conflicting or unconfirmed policy is a policy conflict in Step 6.
-- **Implementation:** resolve it to source as usual, extended to token/theme files, styles, component variants, assets, rendered states, and interaction evidence as needed.
-- **Enforcement:** inspect the named test, command, or CI configuration. A requirement alone does not prove that a check exists or passed.
-
-To assess conformance to adopted rules, derive a separate compliance claim for each applicable rule and implemented surface in scope, and verify it as an implementation claim. Confirming policy never gives the UI a pass. If no UI exists yet (greenfield), compliance is not applicable; say so in SUMMARY. If UI is expected but absent, that is a divergence.
-
-Visual hierarchy, reflow, focus behavior, and motion may need rendered or interaction evidence as well as source:
-
-- Step 2: when required evidence is unavailable, use `UNVERIFIED`, not MISSING or CONFORMS. Name the target, state, theme, and evidence you inspected.
-- Step 3: include significant UI patterns, not only exported symbols.
-- Step 4: report known implementation gaps even when the guidelines already disclose them.
-- Step 6: also list each UNVERIFIED claim and policy conflict under DIVERGENCES, with the evidence or decision needed.
-
-One test or screenshot is not evidence for all states or for accessibility compliance.
-
-## Worked Example
-
-**Input:** `.specs/editor/specs/01-domain-model.md` claims three entities: `Entry` (with fields `id`, `body`, `createdAt`, `updatedAt`), `Workspace`, and `Tag`. The code in `src/domain/` defines `entry.ts` (fields `id`, `body`, `createdAt` — no `updatedAt`) and `workspace.ts`. There is no `tag.ts`. The code also defines `src/domain/draft.ts` (a `Draft` entity) that the spec does not mention.
-
-**Correct output:**
+`01-domain-model.md` says: "An `Entry` has `id`, `body`, and `updatedAt`." "A `Tag` has `id` and `name`." "`GET /entries` returns the newest entry first."
 
 ```
-P1: The spec page .specs/editor/specs/01-domain-model.md claims entities Entry (id, body, createdAt, updatedAt), Workspace, and Tag.
-P2: The implementing code lives in src/domain/ (entry.ts, workspace.ts, draft.ts).
-P3: The spec rule under test: the body describes only what exists in the current branch.
+PAGES: .specs/editor/specs/01-domain-model.md
+CODE: src/domain/, src/routes.ts
+CODE NOT SEEN: NONE
+CLAIMS: 3
 
-CLAIM RESOLUTION (forward pass):
-CLAIM 1: Entry entity with fields id, body, createdAt, updatedAt.
-  1. Symbol Entry in src/domain/entry.ts? YES — fields id, body, createdAt. No updatedAt.
-  → FOUND at src/domain/entry.ts:8, but updatedAt is absent: MISMATCH — spec claims a field the type lacks.
-CLAIM 2: Workspace entity.
-  1. Symbol Workspace in src/domain/workspace.ts? YES — shape matches.
-  → FOUND at src/domain/workspace.ts:5: CONFORMS.
-CLAIM 3: Tag entity.
-  1. Symbol Tag in the named module? NO.
-  2. Defined elsewhere in src/domain/? NO. 3. From a dependency? NO.
-  → MISSING.
+CLAIM 1: "An Entry has id, body, and updatedAt."
+  CODE: src/domain/entry.ts:8, type Entry = { id: string; body: string }
+  TEST: page: id, body, updatedAt. Code: id, body
+  RESULT: MISMATCH
+CLAIM 2: "A Tag has id and name."
+  CODE: NOT FOUND. Searched src/ for Tag and tag
+  TEST: none
+  RESULT: MISSING
+CLAIM 3: "GET /entries returns the newest entry first."
+  CODE: src/routes.ts:14, entries.sort((a, b) => b.createdAt - a.createdAt)
+  TEST: createdAt 1 and 2 -> 2 comes first
+  RESULT: MATCHES
 
-COVERAGE RESOLUTION (reverse pass):
-SYMBOL src/domain/entry.ts:8: Entry → described at 01-domain-model.md → Entities: SPEC'D.
-SYMBOL src/domain/workspace.ts:5: Workspace → described: SPEC'D.
-SYMBOL src/domain/draft.ts:6: Draft → not described anywhere: UNSPEC'D — the spec omits the Draft entity entirely.
+src/domain/entry.ts:8, Entry: 01-domain-model.md -> Entities
+src/domain/draft.ts:6, Draft: UNSPEC'D
+src/routes.ts:14, GET /entries: 01-domain-model.md -> Routes
 
-DIVERGENCE CLASSIFICATION:
-DIVERGENCE: Entry.updatedAt
-  TYPE: INCORRECT impl (spec over-claims a field).
-  SOURCE OF TRUTH: unclear — either the field was dropped from code or never added. Ask the user.
-  SUFFICIENCY TEST: fixing only this still leaves Tag missing and Draft unspec'd → no.
-  REMEDY: if updatedAt was intentionally dropped, remove it from the body; if it should exist, this is a divergence to flag (code change, not a spec edit).
-DIVERGENCE: Tag entity
-  TYPE: MISSING impl.
-  SOURCE OF TRUTH: the spec body describes Tag but no code backs it.
-  SUFFICIENCY TEST: independent of the other two → no.
-  REMEDY: DIVERGENCE per core principle — flag to user; move Tag to an Open question or draft a change spec for it; do NOT leave it asserted in the body.
-DIVERGENCE: Draft entity
-  TYPE: UNSPEC'D feature.
-  SOURCE OF TRUTH: the code (Draft exists and ships).
-  SUFFICIENCY TEST: independent → no.
-  REMEDY: add a Draft entity block to the body (spec-creator authors it), with a Decision recording why it exists.
+PROBLEM: Entry.updatedAt
+  TYPE: INCORRECT
+  WHICH IS RIGHT: ASK THE USER. Nothing shows if the field was removed or never built
+  FIX: take updatedAt off the page, or add it to src/domain/entry.ts
+PROBLEM: Tag
+  TYPE: MISSING
+  WHICH IS RIGHT: ASK THE USER. An open question says that tags come later
+  FIX: take Tag off the page and put it in Open questions, or build it
+PROBLEM: Draft
+  TYPE: UNSPEC'D
+  WHICH IS RIGHT: CODE. src/routes.ts uses it
+  FIX: describe Draft under Entities
 
-EDGE CASES:
-- Entry.body type (string vs rich-text node) could not be fully verified without reading the serializer; flagged for confirmation.
+NOTES: I read the code and did not run it.
 
 VERDICT: DIVERGES
 CONFIDENCE: high
-SUMMARY: The page over-claims Entry.updatedAt, describes a Tag entity the code never shipped, and omits the Draft entity the code defines.
+SUMMARY: The page names a field and an entity that the code does not have, and it leaves out Draft.
 DIVERGENCES:
-- INCORRECT impl: Entry.updatedAt → confirm intent, then remove from body or flag the code gap.
-- MISSING impl: Tag → flag divergence; route to Open question or change spec.
-- UNSPEC'D feature: Draft → add a body section for it.
+- INCORRECT: Entry.updatedAt, 01-domain-model.md -> Entities -> decide if the field should exist, then change the page or the code.
+- MISSING: Tag, 01-domain-model.md -> Entities -> move it to Open questions, or build it.
+- UNSPEC'D: Draft, src/domain/draft.ts:6 -> describe it under Entities.
 ```

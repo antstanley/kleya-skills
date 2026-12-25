@@ -1,143 +1,166 @@
-# Review Template R1: Change Spec vs Canonical Spec
+# Form R1: does a change spec fit the spec pages?
 
-Use to check one change spec (under `.specs/changes/`) against the canonical pages it targets: its delta must point at real canonical anchors and contradict nothing that stays in force.
+Use this for one change spec in `.specs/changes/`. It must point at pages, headings, and text that really exist, and it must not contradict anything that stays true after the change.
 
-Do every step in order. Write out each step's result before starting the next; do not summarize or skip.
+Do the steps in order. Write down each step before you start the next one.
 
-**No baseline.** A change spec needs pages that are built or `Locked`. If every page it targets is a `Draft` for something that has no code yet, do not run the procedure and give no verdict: report that there is no agreed version to change, and suggest that spec-creator fold the change into the pages and delete the change spec.
+**Stop first if there is nothing to change yet.** If every page that the change spec names has the status `Draft` and describes something that has no code, do not fill in the form and do not give a verdict. Say that the spec is still an unbuilt draft, so the change belongs in the pages themselves. Suggest that `spec-creator` puts it there and deletes the change spec.
 
-## Procedure
+## Step 1: Say what the change is
 
-**Step 1: State premises.**
-Write exactly three lines:
-
-```
-P1: The change spec targets [list every canonical page in its Affected spec pages table, with the headings its Proposed changes blocks name].
-P2: The intended delta is [one sentence: what the change spec proposes to change].
-P3: Must not contradict [one sentence: the canonical claims that remain in force after the change].
-```
-
-**Step 2: Reference resolution.**
-For EACH entry in the `Affected spec pages` table AND each `Proposed changes` block, resolve its target through this exact sequence. Write out each sub-step. STOP ends the sequence for that entry, not the review:
-
-1. Does the named canonical file exist at the given relative path (resolved from `.specs/changes/`)? If no → UNRESOLVED (broken target). STOP.
-2. Does the named section / heading exist on that page? If no → UNRESOLVED (heading not found). STOP.
-3. For a **Modify** or **Remove** block: does the canonical section currently contain the text the block quotes as current? If the block quotes none, use the text it describes and suggest adding the quote. If no → STALE REFERENCE (the canonical page has moved on since the change spec was drafted). STOP.
-4. For an **Add** block: does the canonical section already contain an equivalent claim? If yes → DUPLICATE (the change adds what already exists). STOP.
-5. Otherwise → RESOLVED.
-
-Three targets need care:
-
-- **A page or section the change spec says it creates** is expected to be absent: → RESOLVED (new). If it already exists → DUPLICATE.
-- **A table entry that names no section** needs only sub-step 1.
-- **A `canonical-types.schema.json` entry** has `$defs`, not headings. Check that the file exists here and check its contents in Step 4. The `Type changes` fragment counts as its block for coverage.
-
-Then check coverage in both directions. Write one line per mismatch:
-
-- An `Affected spec pages` entry with no matching `Proposed changes` block → "COVERAGE GAP: [page] listed but no block addresses it."
-- A `Proposed changes` block touching a page absent from the `Affected spec pages` table → "UNLISTED TARGET: [block] changes a page not in the Affected table."
-
-**Step 3: Consistency trace.**
-For each RESOLVED block, compare the proposed prose against the current canonical prose. Write:
+Read the whole change spec. Read every spec page in the project that could be about the same thing, and the `canonical-types.schema.json` files.
 
 ```
-[page → heading] ([Add | Modify | Remove]):
-  Canonical now: [one line — what the page currently says here]
-  Change proposes: [one line — the merged-form prose the block carries]
-  → [CONSISTENT | CONTRADICTS: <which canonical claim, and how it conflicts>]
+CHANGE SPEC: <path>
+CHANGE: <one sentence. What will be different?>
+PAGES READ: <every spec page you read>
+PAGES NOT READ: <pages that the specs point to but you could not open, or NONE>
 ```
 
-Then check the change spec against itself. Write:
+## Step 2: Check every target
+
+A target is a row in the `Affected spec pages` table, or a block under `Proposed changes`. If a row and a block are about the same section, write one block for both.
 
 ```
-INTERNAL: [do any two Proposed-changes blocks disagree? does a block describe an entity differently from the Type changes fragment? → list each, or "consistent"]
+TARGET <number>: <page> -> <heading> (<Add, Modify, or Remove>)
+  PAGE EXISTS: <YES or NO>
+  HEADING EXISTS: <YES or NO>
+  ON THE PAGE NOW: <copy the text that the change replaces or removes. For Add, copy any text that already says the same, or write NOTHING>
+  RESULT: <OK, BROKEN, STALE, or DUPLICATE>
 ```
 
-**Step 4: Schema check.**
-For the `Type changes` `$defs` fragment (skip if the change touches no entities):
+| RESULT | Use it when |
+| --- | --- |
+| BROKEN | The page or the heading does not exist. Look for a page or heading with a new name, and say what it is |
+| STALE | Modify or Remove, and the page does not have the text that the change spec says it has now |
+| DUPLICATE | Add, and the page already says this |
+| OK | None of these |
+
+Three special cases:
+
+- **The change spec says that it creates a new page or a new section.** Then NO is right, and the result is OK. If it already exists, the result is DUPLICATE.
+- **A Modify or Remove block does not copy the text it replaces.** Find the text that it means. If you find it, the result is OK. Write `NO QUOTE` after it, and add a SUGGESTIONS line in Step 8: copy the current text into the block.
+- **The target is a schema file.** It has types, not headings. Check only that the file exists. Step 4 checks the rest.
+
+Then compare the table with the blocks. Write one line for each problem, or `TABLE AND BLOCKS MATCH`:
+
+- `COVERAGE GAP: <page> is in the table, but no block changes it.` The `Type changes` part counts as the block for a schema file.
+- `UNLISTED TARGET: <page> has a block, but it is not in the table.`
+
+## Step 3: Look for contradictions
+
+A change can break a page that it does not mention. For each name, route, field, limit, or rule that the change adds, changes, or removes, search **all** spec pages for it and for things that depend on it. Write one block:
 
 ```
-- $ref resolution: every $ref points to a global shared type, a $def in this fragment, or an existing $def in the schema the fragment folds into → [all RESOLVED | UNRESOLVED: <which>].
-- Modified entity base: the fragment's base shape matches the canonical entity's current shape, so the diff is real and not a silent full rewrite. A field the change adds that is already there is DUPLICATE, not DRIFT → [MATCHES | DUPLICATE: <field> | DRIFT: <field>].
-- Prose/schema parity: every entity named in Proposed-changes prose has a $def, and every $def is referenced in prose → [MATCHED | ORPHAN: <which>].
+CHANGED: <the thing>
+  NOW: <copy what the spec says today, or NOTHING>
+  AFTER: <copy what the change spec says>
+  WHO DEPENDS ON IT: <page:line and the copied words, for every other place, or NOBODY>
+  STILL TRUE AFTER THE CHANGE: <YES, NO, or UNKNOWN, and why>
 ```
 
-**Step 5: Open issues / edge cases.**
-List everything the change spec leaves ambiguous or unhandled (an entity it references but never schematizes; a relationship it changes on one page but not its mirror page; a `Merge plan` step that targets a section not in `Proposed changes`). If none exist, write: "No unhandled gaps identified."
+- Write NO if a sentence that stays on a page is false after the change. Look also for general rules, such as "a note never changes" or "every route needs a login".
+- The blocks say what will be true after the merge. A status of `Implemented` or a date inside a block is not a contradiction, even if the code does not exist yet.
+- Write UNKNOWN if a page that has rules for this thing is in PAGES NOT READ.
 
-**Step 6: Verdict.**
-Use the first line that applies:
+Then check the change spec against itself. Do two blocks disagree? Do the text and the types disagree about a name or a type? Write `AGREES WITH ITSELF: <YES, or NO and the two places>`.
 
-- INCONSISTENT: Step 2 found UNRESOLVED or STALE REFERENCE, OR Step 3 found CONTRADICTS (against canonical or internal), OR Step 4 found an UNRESOLVED `$ref` or DRIFT.
-- CONCERNS: Step 2 found DUPLICATE / COVERAGE GAP / UNLISTED TARGET, OR Step 4 found DUPLICATE or ORPHAN, OR Step 5 found gaps that could break the merge.
-- LIKELY_CONSISTENT: all steps passed but you could not read every referenced canonical page (incomplete context).
-- CONSISTENT: all steps passed and the full canonical context was available.
+## Step 4: Check the types
 
-Write exactly:
+Skip this step if the change spec has no `Type changes` part. Write one line for each question:
 
 ```
-VERDICT: [CONSISTENT | LIKELY_CONSISTENT | CONCERNS | INCONSISTENT]
-CONFIDENCE: [high | medium | low]
-SUMMARY: [one sentence explaining the verdict]
+LINKS: <does every $ref point to a type that exists? OK, or UNRESOLVED: which>
+FIELDS KEPT: <copy the field names of each changed type from the schema today, then from the change spec. OK, or DROPPED: a field that is gone and nobody said why>
+FIELDS ADDED: <OK, or DUPLICATE: a new field that the schema already has>
+TYPES AND TEXT: <is every type in the text, and is every new entity in the types? OK, or ORPHAN: which>
+```
+
+## Step 5: Check the merge plan
+
+Look for a step that cannot be done: it names a page, a section, or a type that no block or type in this change spec covers. Write `MERGE GAP: <the step and why>`, or `MERGE PLAN WORKS`.
+
+Do not write a MERGE GAP for a design question that the change spec could also answer, or for a missing merge step that is routine. Those are notes.
+
+## Step 6: Get the verdict
+
+Start at row 1. Stop at the first row that is true. That row is your verdict.
+
+| Row | Did you write any of these? | Verdict |
+| --- | --- | --- |
+| 1 | BROKEN, STALE, UNRESOLVED, DROPPED, STILL TRUE is NO, or AGREES WITH ITSELF is NO | INCONSISTENT |
+| 2 | DUPLICATE, COVERAGE GAP, UNLISTED TARGET, ORPHAN, or MERGE GAP | CONCERNS |
+| 3 | UNKNOWN, or a page in PAGES NOT READ | LIKELY_CONSISTENT |
+| 4 | None of the above | CONSISTENT |
+
+CONFIDENCE is `high` if you read every page and every block. In all other cases it is `medium`, or `low` if you had to guess what the change spec means.
+
+## Step 7: Write your notes
+
+Write everything else here: open design questions, format problems, and what you did not check. You cannot add notes after Step 8.
+
+Fix the change spec, not the spec pages. The pages say what is true today.
+
+## Step 8: End your answer
+
+End with exactly this block. Write nothing after it. Write one SUGGESTIONS line for each problem from Step 6, and one for each NO QUOTE.
+
+```
+VERDICT: <CONSISTENT, LIKELY_CONSISTENT, CONCERNS, or INCONSISTENT>
+CONFIDENCE: <high, medium, or low>
+SUMMARY: <one sentence that says why>
 SUGGESTIONS:
-- [one per issue: the anchor (path, heading, or field) and the edit that resolves it]
+- <where, and what to change there, or NONE>
 ```
 
-Remedies:
+---
 
-- **Broken or stale reference** → fix the path or heading, or refresh the Modify block against the current canonical text.
-- **Contradiction with canonical** → resolve it in the change spec, the document allowed to describe the future; never by silently editing the canonical body.
+## Example
 
-## Worked Example
-
-**Input:** A change spec `.specs/changes/2026-05-21-add_tagging_to_entries.md` proposing to add a `Tag` entity. Its `Affected spec pages` table lists `.specs/editor/specs/01-domain-model.md` (Entities, Relationships) and `.specs/editor/specs/04-persistence.md` (object stores). The canonical `01-domain-model.md` has an `## Entities` heading and a `## Relationships` heading. The canonical `04-persistence.md` was recently renamed to `04-persistence-and-export.md` and the change spec still points at the old name.
-
-**Correct output:**
+`.specs/changes/2026-05-21-add_tags.md` adds a `Tag` to entries. Its table lists `01-domain-model.md` and `04-persistence.md`. The second page is now called `04-persistence-and-export.md`. It says: "An export contains every field of an entry."
 
 ```
-P1: The change spec targets .specs/editor/specs/01-domain-model.md (Entities, Relationships) and .specs/editor/specs/04-persistence.md (object stores).
-P2: The intended delta is to add a Tag entity, an Entry*—*Tag relationship, and a tags object store.
-P3: Must not contradict the existing Entry entity definition or the current object-store list.
+CHANGE SPEC: .specs/changes/2026-05-21-add_tags.md
+CHANGE: An entry can have tags, and tags are stored in their own object store.
+PAGES READ: 01-domain-model.md, 04-persistence-and-export.md, canonical-types.schema.json
+PAGES NOT READ: NONE
 
-REFERENCE RESOLUTION:
-- 01-domain-model.md → Entities (Add):
-  1. File exists at .specs/editor/specs/01-domain-model.md? YES.
-  2. Heading "## Entities" exists? YES.
-  4. Add block — does Entities already define Tag? NO.
-  → RESOLVED.
-- 01-domain-model.md → Relationships (Modify):
-  1. File exists? YES. 2. "## Relationships" exists? YES.
-  3. Modify block claims to change the Entry relationships line — does that line exist? YES.
-  → RESOLVED.
-- 04-persistence.md → object stores (Add):
-  1. File exists at .specs/editor/specs/04-persistence.md? NO — the canonical page is 04-persistence-and-export.md.
-  → UNRESOLVED (broken target).
+TARGET 1: 01-domain-model.md -> Entities (Add)
+  PAGE EXISTS: YES
+  HEADING EXISTS: YES
+  ON THE PAGE NOW: NOTHING
+  RESULT: OK
+TARGET 2: 04-persistence.md -> Object stores (Add)
+  PAGE EXISTS: NO. It is now 04-persistence-and-export.md
+  HEADING EXISTS: YES, on the renamed page
+  ON THE PAGE NOW: NOTHING
+  RESULT: BROKEN
+TABLE AND BLOCKS MATCH
 
-COVERAGE: every Affected-pages entry has a matching Proposed-changes block; no unlisted targets.
+CHANGED: Entry gets the field tagIds
+  NOW: "An Entry has id, body, and createdAt."
+  AFTER: "An Entry has id, body, createdAt, and tagIds."
+  WHO DEPENDS ON IT: 04-persistence-and-export.md:22, "An export contains every field of an entry."
+  STILL TRUE AFTER THE CHANGE: YES, the export takes all fields, so it takes tagIds too
+CHANGED: Tag
+  NOW: NOTHING
+  AFTER: "A Tag has id, name, and createdAt."
+  WHO DEPENDS ON IT: NOBODY
+  STILL TRUE AFTER THE CHANGE: YES
+AGREES WITH ITSELF: YES
 
-CONSISTENCY TRACE:
-- 01-domain-model.md → Entities (Add):
-  Canonical now: defines Entry, Workspace. No Tag.
-  Change proposes: adds Tag (tag_<uuid7>, name, createdAt).
-  → CONSISTENT.
-- 01-domain-model.md → Relationships (Modify):
-  Canonical now: "Entry *—1* Workspace".
-  Change proposes: adds "Entry *—* Tag" alongside it.
-  → CONSISTENT.
-INTERNAL: the Tag fields in the Entities block (name, createdAt) match the Type changes fragment. consistent.
+LINKS: OK
+FIELDS KEPT: today id, body, createdAt. Change spec id, body, createdAt, tagIds. OK
+FIELDS ADDED: OK
+TYPES AND TEXT: OK
 
-SCHEMA CHECK:
-- $ref resolution: Tag.id $refs Id, Tag.name $refs NonEmptyString, Tag.createdAt $refs Timestamp — all RESOLVED.
-- Modified entity base: Entry gains tagIds; fragment shows Entry with its current fields plus tagIds → MATCHES.
-- Prose/schema parity: Tag named in prose and present in fragment → MATCHED.
+MERGE GAP: step 1 changes 04-persistence.md, which does not exist.
 
-OPEN ISSUES:
-- The Merge plan references "the tags object store in 04-persistence" but the Proposed-changes block for persistence cannot land — its target page does not exist under that name.
+NOTES: The change spec does not say if two tags can have the same name.
 
 VERDICT: INCONSISTENT
 CONFIDENCE: high
-SUMMARY: The delta is internally sound, but the persistence block targets a renamed page (04-persistence.md → 04-persistence-and-export.md), so it cannot merge as written.
+SUMMARY: The change itself fits, but one block targets a page that was renamed.
 SUGGESTIONS:
-- Update the Affected spec pages table, the persistence Proposed-changes block heading, and the Merge plan to point at .specs/editor/specs/04-persistence-and-export.md.
-- Re-verify the "object stores" heading exists on the renamed page before re-running the review.
+- Affected spec pages, the Object stores block, and the Merge plan: change 04-persistence.md to 04-persistence-and-export.md.
 ```

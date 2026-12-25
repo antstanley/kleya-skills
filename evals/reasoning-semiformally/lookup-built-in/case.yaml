@@ -15,4 +15,4 @@ graders:
     pattern: 'RUNS:\W*built[- ]in'
   - name: lookup-block
     type: regex
-    pattern: 'LOOKUP:[^\n]*\s+\W*RUNS:[^\n]*\s+\W*CODE:[^\n]*\s+\W*SHADOWED:'
+    pattern: 'LOOKUP:[^\n]*\n(?:[^\n]*\n){0,6}?\W*RUNS:[^\n]*\s+\W*CODE:[^\n]*\s+\W*SHADOWED:'

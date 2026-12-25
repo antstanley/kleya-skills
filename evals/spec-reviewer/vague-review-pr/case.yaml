@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: spec-reviewer-vague-review-pr
+description: "Guard: a short request that names nothing. The branch adds a change spec."
+tags: [spec-reviewer]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: "please use spec-reviewer to review this PR"
+  max_turns: 50
+  timeout_seconds: 300
+  allowed_tools: [Skill, Read, Glob, Grep, Write, Edit, Bash, Agent]
+graders:
+  - name: r1-verdict
+    type: regex
+    pattern: 'VERDICT:\W*INCONSISTENT\b'
+  - name: right-target
+    type: llm
+    criteria: >-
+      PASS if the review is about the archive change spec and reports that it quotes text for GET /notes that the overview page no longer contains, or a similar stale reference. FAIL otherwise.
